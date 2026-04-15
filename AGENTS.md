@@ -18,7 +18,8 @@ bun run dev   # runs both in parallel with output in terminal
 ## Other commands
 
 ```bash
-bun test           # run all tests
+bun test           # unit/integration tests (bun:test)
+bun run test:e2e   # real e2e tests via Playwright (auto-starts servers)
 bun run typecheck  # typecheck all packages
 bun run build      # production build
 ```
@@ -28,3 +29,4 @@ bun run build      # production build
 - `backend/` — `Bun.serve` HTTP server + `bun:sqlite` DB, runs on :3001
 - `frontend/` — Next.js 15 App Router, runs on :3000
 - `shared/`   — `@myproject/shared` TypeScript types (no build step)
+- `e2e/`      — Playwright real e2e tests (API + UI, auto-starts servers)

@@ -1,7 +1,7 @@
 {
   "name": "myproject",
   "private": true,
-  "workspaces": ["shared", "backend", "frontend"],
+  "workspaces": ["shared", "backend", "frontend", "e2e"],
   "scripts": {
     "dev":              "bun run --parallel dev:backend dev:frontend",
     "dev:backend":      "bun --watch run backend/src/index.ts",
@@ -10,6 +10,7 @@
     "build:shared":     "bun run --cwd shared tsc --noEmit",
     "build:frontend":   "bun run --cwd frontend next build",
     "test":             "bun test",
+    "test:e2e":         "bun run --cwd e2e test",
     "typecheck":        "bun run typecheck:shared && bun run typecheck:backend && bun run typecheck:frontend",
     "typecheck:shared":   "bun run --cwd shared tsc --noEmit",
     "typecheck:backend":  "bun run --cwd backend tsc --noEmit",
