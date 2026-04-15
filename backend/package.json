@@ -1,0 +1,13 @@
+{
+  "name": "@myproject/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev":       "bun --watch run src/index.ts",
+    "start":     "bun run src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test":      "bun test"
+  },
+  "dependencies": { "@myproject/shared": "workspace:*" },
+  "devDependencies": { "@types/bun": "latest", "typescript": "^5.7.0" }
+}
