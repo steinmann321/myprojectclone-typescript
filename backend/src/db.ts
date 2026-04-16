@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
-import { env } from "./env";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { env } from "./env";
 
 // Ensure the data directory exists
 mkdirSync(dirname(env.BACKEND_DB_PATH), { recursive: true });

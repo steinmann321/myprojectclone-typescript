@@ -1,0 +1,82 @@
+rules:
+  # Backend numeric constants enforcement
+  - id: backend-enforce-numeric-constants
+    languages: [typescript]
+    message: "Use constants for numbers. Put constants in backend/src/**/constants.ts or backend/src/constants/."
+    severity: ERROR
+    patterns:
+      - pattern: $N
+      - metavariable-regex:
+          metavariable: $N
+          regex: '^(?!-?1$|0$)(?:-?[0-9]+(?:\.[0-9]+)?)$'
+      # Allow common NestJS/TypeScript contexts where literals are expected
+      - pattern-not-inside: '@$DECORATOR($N)'
+      - pattern-not-inside: '@$DECORATOR({..., $KEY: $N, ...})'
+      - pattern-not-inside: 'process.exit($N)'
+      - pattern-not-inside: 'setTimeout(..., $N)'
+      - pattern-not-inside: 'setInterval(..., $N)'
+    paths:
+      include:
+        - /backend/src/**
+      exclude:
+          # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
+          # - constants/**: Where constants are defined (literals expected by design)
+          # - constants.ts: Constant definition files
+          # - *.spec.ts, *.test.ts: Test files (test data often uses literals)
+          # - prisma/migrations/**: Prisma auto-generated code
+          # - main.ts: Bootstrap file (port numbers, etc.)
+          # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+          - /backend/src/**/constants/**
+          - /backend/src/constants/**
+          - /backend/src/**/*.constants.ts
+          - /backend/src/**/*.spec.ts
+          - /backend/src/**/*.test.ts
+          - /backend/prisma/migrations/**
+          - /backend/src/main.ts
+          - /backend/src/env.ts
+
+  # Backend string constants enforcement
+  - id: backend-enforce-string-constants
+    languages: [typescript]
+    message: "Use constants for strings. Put constants in backend/src/**/constants.ts or backend/src/constants/."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          # String assignments
+          - pattern: const $VAR = "$S"
+          - pattern: const $VAR = '$S'
+          - pattern: let $VAR = "$S"
+          - pattern: let $VAR = '$S'
+          # String returns
+          - pattern: return "$S"
+          - pattern: return '$S'
+      # Filter out common cases
+      - metavariable-regex:
+          metavariable: $S
+          regex: '^.{4,}$'  # Only strings 4+ chars (avoid catching short strings like 'id', 'ok')
+      # Allow common NestJS/TypeScript contexts where literals are expected
+      - pattern-not-inside: 'throw new $E("...")'
+      - pattern-not-inside: 'console.$METHOD("...")'
+      - pattern-not-inside: 'logger.$METHOD("...")'
+      - pattern-not-inside: '@$DECORATOR("...")'
+      - pattern-not-inside: '@$DECORATOR({..., $KEY: "...", ...})'
+      - pattern-not-inside: 'process.env.$VAR'
+      - pattern-not-inside: 'require("...")'
+    paths:
+      include:
+        - /backend/src/**
+      exclude:
+          # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
+          # - constants/**: Where constants are defined (literals expected by design)
+          # - constants.ts: Constant definition files
+          # - *.spec.ts, *.test.ts: Test files (test data often uses literals)
+          # - prisma/migrations/**: Prisma auto-generated code
+          # - main.ts: Bootstrap file
+          # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+          - /backend/src/**/constants/**
+          - /backend/src/constants/**
+          - /backend/src/**/*.constants.ts
+          - /backend/src/**/*.spec.ts
+          - /backend/src/**/*.test.ts
+          - /backend/prisma/migrations/**
+          - /backend/src/main.ts

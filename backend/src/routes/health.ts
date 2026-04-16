@@ -1,5 +1,6 @@
-import type { HealthStatus, ApiResult } from "@myproject/shared";
+import type { ApiResult, HealthStatus } from "@myproject/shared";
 import { db } from "../db";
+import { HTTP_STATUS } from "../http.constants";
 import { json } from "../router";
 
 interface HealthRow {
@@ -9,13 +10,15 @@ interface HealthRow {
 }
 
 export function getHealthHandler(_req: Request): Response {
-  const row = db.query<HealthRow, []>(
-    "SELECT status, message, version FROM health_messages WHERE id = 1 LIMIT 1"
-  ).get();
+  const row = db
+    .query<HealthRow, []>(
+      "SELECT status, message, version FROM health_messages WHERE id = 1 LIMIT 1"
+    )
+    .get();
 
   if (!row) {
     const result: ApiResult<never> = { error: "Health record not found", ok: false };
-    return json(result, 500);
+    return json(result, HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 
   const health: HealthStatus = {

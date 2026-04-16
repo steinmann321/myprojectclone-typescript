@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Home page — user list", () => {
   test("renders seeded users from DB", async ({ page }) => {

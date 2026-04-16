@@ -1,4 +1,4 @@
-import type { User, ApiResult } from "@myproject/shared";
+import type { ApiResult, User } from "@myproject/shared";
 import { db } from "../db";
 import { json } from "../router";
 
@@ -11,9 +11,9 @@ interface UserRow {
 }
 
 export function getUsersHandler(_req: Request): Response {
-  const rows = db.query<UserRow, []>(
-    "SELECT id, email, name, role, created_at FROM users ORDER BY created_at"
-  ).all();
+  const rows = db
+    .query<UserRow, []>("SELECT id, email, name, role, created_at FROM users ORDER BY created_at")
+    .all();
 
   const users: User[] = rows.map((r) => ({
     id: r.id,

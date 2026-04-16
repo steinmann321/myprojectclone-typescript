@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Health page — end-to-end DB fixture flow", () => {
   test("displays status badge and fixture message", async ({ page }) => {
@@ -10,9 +10,7 @@ test.describe("Health page — end-to-end DB fixture flow", () => {
     await expect(page.getByText("OK")).toBeVisible();
 
     // The exact message inserted by seed.ts and served through the API
-    await expect(
-      page.getByText("This message was inserted by the database fixture")
-    ).toBeVisible();
+    await expect(page.getByText("This message was inserted by the database fixture")).toBeVisible();
   });
 
   test("shows version and timestamp", async ({ page }) => {

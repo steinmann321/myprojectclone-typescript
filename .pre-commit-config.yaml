@@ -1,5 +1,302 @@
+# Pre-commit hooks for TypeScript full-stack template
+# Adapted from Django/React template for NestJS + Next.js
+
+fail_fast: true
+
 repos:
+  # ========================================================================
+  # PHASE 1: Fast Syntactic Checks + Critical Security
+  # ========================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
+      - id: check-json
+      - id: check-yaml
+        args: [--unsafe]
+      - id: check-toml
       - id: trailing-whitespace
+      - id: end-of-file-fixer
+
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: shared — secrets detection
+        entry: ./.hooks/gitleaks.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 2: Formatting + Linting (Biome handles both in one pass)
+  # ========================================================================
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v0.6.1
+    hooks:
+      - id: biome-ci
+        name: typescript — biome format + lint (all components)
+        additional_dependencies: ["@biomejs/biome@1.9.4"]
+        pass_filenames: false
+        always_run: true
+
+  - repo: local
+    hooks:
+      - id: prisma-format
+        name: backend — prisma schema format check
+        entry: ./.hooks/prisma_format.sh
+        language: system
+        pass_filenames: false
+        files: '^backend/prisma/.*\.prisma$'
+
+  # ========================================================================
+  # PHASE 3: Code Elimination
+  # ========================================================================
+      - id: backend-unused-exports
+        name: backend — unused exports check
+        entry: ./.hooks/unused_exports_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-knip
+        name: frontend — unused files/exports/deps check
+        entry: ./.hooks/knip.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-unused-exports
+        name: frontend — unused exports check
+        entry: ./.hooks/unused_exports_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 4: Dependency Audits
+  # ========================================================================
+      - id: backend-npm-audit
+        name: backend — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-npm-audit
+        name: frontend — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-npm-audit
+        name: e2e — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-depcheck
+        name: frontend — dependency hygiene
+        entry: ./.hooks/depcheck.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 5: Simple Metrics
+  # ========================================================================
+      - id: max-lines-all
+        name: typescript — max lines check
+        entry: ./.hooks/max-lines_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 6: Linting + Constants
+  # ========================================================================
+      - id: semgrep-backend
+        name: backend — constants enforcement
+        entry: ./.hooks/semgrep_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-frontend
+        name: frontend — constants enforcement
+        entry: ./.hooks/semgrep_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-e2e
+        name: e2e — constants enforcement
+        entry: ./.hooks/semgrep_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-shared-types
+        name: shared types — enforce imports from @myproject/shared
+        entry: ./.hooks/semgrep_shared-types.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-bypass-directives
+        name: backend — bypass directive enforcement
+        entry: bash -c './.hooks/check-bypass-directives.sh'
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-stylelint
+        name: frontend — css linting
+        entry: ./.hooks/stylelint.sh
+        language: system
+        pass_filenames: false
+        files: '^frontend/.*\.css$'
+
+      - id: e2e-credentials
+        name: e2e — credentials verification
+        entry: ./.hooks/credentials-check.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: prisma-validate
+        name: backend — prisma schema validation
+        entry: ./.hooks/prisma_validate.sh
+        language: system
+        pass_filenames: false
+        files: '^backend/prisma/.*\.prisma$'
+
+  # ========================================================================
+  # PHASE 7: Type Checking
+  # ========================================================================
+      - id: type-check-all
+        name: typescript — type check (all components)
+        entry: ./.hooks/type_check_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-type-coverage
+        name: backend — type coverage check (100%)
+        entry: ./.hooks/type-coverage_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-type-coverage
+        name: frontend — type coverage check (100%)
+        entry: ./.hooks/type-coverage_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-type-coverage
+        name: e2e — type coverage check (100%)
+        entry: ./.hooks/type-coverage_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-type-coverage
+        name: shared — type coverage check (100%)
+        entry: ./.hooks/type-coverage_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 8: Complexity & Architecture
+  # ========================================================================
+      - id: complexity-all
+        name: typescript — complexity check
+        entry: ./.hooks/complexity_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-depcruise
+        name: frontend — architecture validation
+        entry: ./.hooks/depcruise.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 9: Duplication
+  # ========================================================================
+      - id: jscpd-frontend-e2e
+        name: shared — duplication check (frontend + e2e)
+        entry: ./.hooks/jscpd-frontend-e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: jscpd-backend
+        name: backend — duplicate code detection
+        entry: ./.hooks/jscpd_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: jscpd-frontend
+        name: frontend — duplicate code detection
+        entry: ./.hooks/jscpd_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: jscpd-e2e
+        name: e2e — duplicate code detection
+        entry: ./.hooks/jscpd_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 10: Test Coverage
+  # ========================================================================
+      - id: backend-tests
+        name: backend — jest tests with coverage
+        entry: ./.hooks/test_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-tests
+        name: frontend — jest tests with coverage
+        entry: ./.hooks/test_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 11: Build Validation
+  # ========================================================================
+      - id: backend-build
+        name: backend — nest build check
+        entry: ./.hooks/build_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-build
+        name: frontend — next build check
+        entry: ./.hooks/build_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 12: E2E Tests
+  # ========================================================================
+      - id: e2e-tests
+        name: e2e — playwright tests
+        entry: ./.hooks/e2e_tests.sh
+        language: system
+        pass_filenames: false
+        always_run: true

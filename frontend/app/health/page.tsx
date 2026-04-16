@@ -1,8 +1,8 @@
-import type { HealthStatus, ApiResult } from "@myproject/shared";
 import { Badge } from "@/components/ui/badge";
+import type { ApiResult, HealthStatus } from "@myproject/shared";
 
 async function getHealth(): Promise<HealthStatus> {
-  const backendUrl = process.env["BACKEND_URL"] ?? "http://localhost:3001";
+  const backendUrl = process.env.BACKEND_URL ?? "http://localhost:3001";
   const res = await fetch(`${backendUrl}/api/health`, { cache: "no-store" });
   const result: ApiResult<HealthStatus> = await res.json();
   if (!result.ok) throw new Error(result.error);
@@ -10,9 +10,9 @@ async function getHealth(): Promise<HealthStatus> {
 }
 
 const statusColors: Record<HealthStatus["status"], string> = {
-  ok:       "bg-green-100 text-green-800",
+  ok: "bg-green-100 text-green-800",
   degraded: "bg-yellow-100 text-yellow-800",
-  down:     "bg-red-100 text-red-800",
+  down: "bg-red-100 text-red-800",
 };
 
 export default async function HealthPage() {
@@ -24,7 +24,9 @@ export default async function HealthPage() {
       <div className="border rounded-lg p-6 space-y-4">
         <div className="flex items-center gap-3">
           <span className="font-medium">Status</span>
-          <span className={`text-xs px-2 py-1 rounded-full font-medium ${statusColors[health.status]}`}>
+          <span
+            className={`text-xs px-2 py-1 rounded-full font-medium ${statusColors[health.status]}`}
+          >
             {health.status.toUpperCase()}
           </span>
         </div>

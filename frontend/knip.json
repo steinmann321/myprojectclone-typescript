@@ -1,0 +1,4 @@
+{
+  "ignore": ["components/ui/**", ".dependency-cruiser.cjs"],
+  "ignoreDependencies": ["lucide-react"]
+}

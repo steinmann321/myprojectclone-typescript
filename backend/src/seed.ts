@@ -15,8 +15,20 @@ export function runSeed(): void {
     VALUES ($id, $email, $name, $role, $created_at)
   `);
 
-  insertUser.run({ $id: "usr_1", $email: "alice@example.com", $name: "Alice", $role: "admin",  $created_at: "2024-01-01T00:00:00.000Z" });
-  insertUser.run({ $id: "usr_2", $email: "bob@example.com",   $name: "Bob",   $role: "member", $created_at: "2024-03-15T00:00:00.000Z" });
+  insertUser.run({
+    $id: "usr_1",
+    $email: "alice@example.com",
+    $name: "Alice",
+    $role: "admin",
+    $created_at: "2024-01-01T00:00:00.000Z",
+  });
+  insertUser.run({
+    $id: "usr_2",
+    $email: "bob@example.com",
+    $name: "Bob",
+    $role: "member",
+    $created_at: "2024-03-15T00:00:00.000Z",
+  });
 
   console.log("Seed complete.");
 }

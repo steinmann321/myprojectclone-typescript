@@ -1,13 +1,15 @@
-import { describe, it, expect, beforeAll } from "bun:test";
+import { beforeAll, describe, expect, it } from "bun:test";
 import { runSeed } from "../seed";
 import { getUsersHandler } from "./users";
 
-beforeAll(() => { runSeed(); });
+beforeAll(() => {
+  runSeed();
+});
 
 describe("GET /api/users", () => {
   it("returns ok:true with an array of users from the DB", async () => {
     const res = getUsersHandler(new Request("http://localhost/api/users"));
-    const body = await res.json() as { ok: boolean; data: unknown[] };
+    const body = (await res.json()) as { ok: boolean; data: unknown[] };
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.data)).toBe(true);
     expect(body.data.length).toBeGreaterThanOrEqual(2);
@@ -15,8 +17,9 @@ describe("GET /api/users", () => {
 
   it("users have the correct shape", async () => {
     const res = getUsersHandler(new Request("http://localhost/api/users"));
-    const body = await res.json() as { data: Array<{ id: string; email: string; role: string }> };
-    const user = body.data[0]!;
+    const body = (await res.json()) as { data: Array<{ id: string; email: string; role: string }> };
+    const user = body.data[0];
+    if (user === undefined) throw new Error("No users in response");
     expect(typeof user.id).toBe("string");
     expect(typeof user.email).toBe("string");
     expect(["admin", "member", "viewer"]).toContain(user.role);

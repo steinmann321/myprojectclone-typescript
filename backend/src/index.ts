@@ -1,8 +1,8 @@
+import { env } from "./env";
 import { Router } from "./router";
 import { getHealthHandler } from "./routes/health";
 import { getUsersHandler } from "./routes/users";
 import { runSeed } from "./seed";
-import { env } from "./env";
 
 // Run fixture data on every startup (idempotent)
 runSeed();

@@ -1,3 +1,5 @@
+import { HTTP_STATUS } from "./http.constants";
+
 type Handler = (req: Request, params: Record<string, string>) => Response | Promise<Response>;
 
 export class Router {
@@ -16,13 +18,13 @@ export class Router {
       }
     }
     return new Response(JSON.stringify({ error: "Not found", ok: false }), {
-      status: 404,
+      status: HTTP_STATUS.NOT_FOUND,
       headers: { "Content-Type": "application/json" },
     });
   }
 }
 
-export function json<T>(data: T, status = 200): Response {
+export function json<T>(data: T, status: number = HTTP_STATUS.OK): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },

@@ -1,0 +1,30 @@
+rules:
+  # Frontend test ID usage and constants enforcement
+  - id: frontend-enforce-testid-constants
+    languages: [javascript, typescript]
+    message: "data-testid requires constant. Use a shared TEST_IDS constant and set data-testid={TEST_IDS.NAME}."
+    severity: ERROR
+    patterns:
+      # Match any literal string used as data-testid attribute in JSX opening tag
+      - pattern: <$TAG data-testid="$ID" ...>...</$TAG>
+      - metavariable-regex:
+          metavariable: $ID
+          regex: ".+"
+    paths:
+      include:
+        - /frontend/**
+      exclude:
+        # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
+        # - constants/**: Where test IDs are defined (literals expected by design)
+        # - components/ui/**: shadcn/ui component library (Tailwind CSS class strings)
+        # - app/**/page.tsx, app/**/layout.tsx: Next.js app directory (framework patterns)
+        # - **/*.test.tsx, **/*.spec.tsx: Test files (test framework patterns)
+        - /frontend/**/constants/**
+        - /frontend/constants/**
+        - /frontend/components/ui/**
+        - /frontend/app/**/page.tsx
+        - /frontend/app/**/layout.tsx
+        - /frontend/**/*.test.tsx
+        - /frontend/**/*.test.ts
+        - /frontend/**/*.spec.tsx
+        - /frontend/**/*.spec.ts
