@@ -2,4 +2,4 @@
 set -euo pipefail
 
 cd backend
-bunx prisma format
+bunx prisma format --check

@@ -1,15 +1,16 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { env } from "./env";
-import { Router } from "./router";
-import { getHealthHandler } from "./routes/health";
-import { getUsersHandler } from "./routes/users";
+import { healthRouter } from "./routes/health";
+import { usersRouter } from "./routes/users";
 import { runSeed } from "./seed";
 
-// Run fixture data on every startup (idempotent)
-runSeed();
+await runSeed();
 
-const router = new Router();
-router.get("/api/health", getHealthHandler);
-router.get("/api/users", getUsersHandler);
+const app = new Hono().basePath("/api");
+app.use("*", cors());
+app.route("/", healthRouter);
+app.route("/", usersRouter);
 
-const server = Bun.serve({ port: env.BACKEND_PORT, fetch: (req) => router.handle(req) });
+const server = Bun.serve({ port: env.BACKEND_PORT, fetch: app.fetch });
 console.log(`Backend running at http://localhost:${server.port}`);

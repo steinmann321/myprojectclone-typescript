@@ -3,9 +3,10 @@
 set -euo pipefail
 
 cd backend
+bunx prisma generate
 
 # Run tests with coverage — fails immediately if no test files exist
-output=$(bun test --coverage 2>&1)
+output=$(DATABASE_URL="file:./data/test.db" bun test --coverage 2>&1)
 echo "$output"
 
 # Parse "All files" coverage line and enforce 90% on both functions and lines

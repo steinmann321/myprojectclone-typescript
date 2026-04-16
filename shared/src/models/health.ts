@@ -1,6 +1,8 @@
-export interface HealthStatus {
-  status: "ok" | "degraded" | "down";
-  message: string; // Text served from DB fixture
-  version: string;
-  timestamp: string; // ISO 8601
-}
+import { z } from "zod";
+export const HealthStatusSchema = z.object({
+  status: z.enum(["ok", "degraded", "down"]),
+  message: z.string(),
+  version: z.string(),
+  timestamp: z.string(),
+});
+export type HealthStatus = z.infer<typeof HealthStatusSchema>;

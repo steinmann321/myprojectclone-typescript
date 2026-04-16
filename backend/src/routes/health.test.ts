@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 import { runSeed } from "../seed";
-import { getHealthHandler } from "./health";
+import { healthRouter } from "./health";
 
-beforeAll(() => {
-  runSeed(); // ensure fixture data exists before testing
+beforeAll(async () => {
+  await runSeed();
 });
 
-describe("GET /api/health", () => {
+describe("GET /health", () => {
   it("returns ok:true with a HealthStatus", async () => {
-    const res = getHealthHandler(new Request("http://localhost/api/health"));
+    const res = await healthRouter.request("/health");
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ok: boolean; data: { message: string; status: string } };
     expect(body.ok).toBe(true);
@@ -18,7 +18,7 @@ describe("GET /api/health", () => {
   });
 
   it("message matches the seeded fixture text", async () => {
-    const res = getHealthHandler(new Request("http://localhost/api/health"));
+    const res = await healthRouter.request("/health");
     const body = (await res.json()) as { data: { message: string } };
     expect(body.data.message).toContain("database fixture");
   });

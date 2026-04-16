@@ -1,28 +1,17 @@
-import type { ApiResult, User } from "@myproject/shared";
-import { db } from "../db";
-import { json } from "../router";
+import { type ApiResult, type User, UserRoleSchema } from "@myproject/shared";
+import { Hono } from "hono";
+import { prisma } from "../db";
 
-interface UserRow {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "member" | "viewer";
-  created_at: string;
-}
+export const usersRouter = new Hono();
 
-export function getUsersHandler(_req: Request): Response {
-  const rows = db
-    .query<UserRow, []>("SELECT id, email, name, role, created_at FROM users ORDER BY created_at")
-    .all();
-
+usersRouter.get("/users", async (c) => {
+  const rows = await prisma.user.findMany({ orderBy: { createdAt: "asc" } });
   const users: User[] = rows.map((r) => ({
     id: r.id,
     email: r.email,
     name: r.name,
-    role: r.role,
-    createdAt: r.created_at,
+    role: UserRoleSchema.parse(r.role),
+    createdAt: r.createdAt.toISOString(),
   }));
-
-  const result: ApiResult<User[]> = { data: users, ok: true };
-  return json(result);
-}
+  return c.json<ApiResult<User[]>>({ ok: true, data: users });
+});
