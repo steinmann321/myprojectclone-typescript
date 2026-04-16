@@ -19,6 +19,7 @@
     "typecheck:frontend": "bun run --cwd frontend tsc --noEmit"
   },
   "devDependencies": {
+    "@tsconfig/strictest": "^2.0.8",
     "typescript": "^5.7.0"
   },
   "dependencies": {

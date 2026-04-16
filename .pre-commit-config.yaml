@@ -67,17 +67,15 @@ repos:
   # ========================================================================
   # PHASE 2: Formatting + Linting (Biome handles both in one pass)
   # ========================================================================
-  - repo: https://github.com/biomejs/pre-commit
-    rev: v0.6.1
+  - repo: local
     hooks:
-      - id: biome-ci
+      - id: biome-check
         name: typescript — biome format + lint (all components)
-        additional_dependencies: ["@biomejs/biome@1.9.4"]
+        entry: ./.hooks/biome_check.sh
+        language: system
         pass_filenames: false
         always_run: true
 
-  - repo: local
-    hooks:
       - id: prisma-format
         name: backend — prisma schema format check
         entry: ./.hooks/prisma_format.sh

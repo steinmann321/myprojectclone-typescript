@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
+import { env } from "@/lib/env";
 import type { ApiResult, User } from "@myproject/shared";
 
 async function getUsers(): Promise<User[]> {
-  const backendUrl = process.env.BACKEND_URL ?? "http://localhost:3001";
+  const backendUrl = env.BACKEND_URL;
   const res = await fetch(`${backendUrl}/api/users`, { cache: "no-store" });
   const result: ApiResult<User[]> = await res.json();
   if (!result.ok) throw new Error(result.error);
