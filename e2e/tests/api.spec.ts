@@ -12,7 +12,7 @@ test.describe("Backend API", () => {
     if (!body.ok) return;
     expect(body.data.status).toBe("ok");
     expect(body.data.message).toContain("database fixture");
-    expect(body.data.version).toBe("0.0.1");
+    expect(body.data.version).toBe("1.0.0");
   });
 
   test("GET /api/users returns seeded users", async ({ request }) => {
@@ -23,8 +23,8 @@ test.describe("Backend API", () => {
     expect(body.ok).toBe(true);
     if (!body.ok) return;
     expect(body.data).toHaveLength(2);
-    expect(body.data[0].name).toBe("Alice");
-    expect(body.data[1].name).toBe("Bob");
+    expect(body.data[0]?.name).toBe("Alice");
+    expect(body.data[1]?.name).toBe("Bob");
   });
 
   test("unknown routes return 404 with ok:false", async ({ request }) => {

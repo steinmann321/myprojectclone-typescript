@@ -15,7 +15,7 @@ test.describe("Health page — end-to-end DB fixture flow", () => {
 
   test("shows version and timestamp", async ({ page }) => {
     await page.goto("/health");
-    await expect(page.getByText("Version: 0.0.1")).toBeVisible();
+    await expect(page.getByText("Version: 1.0.0")).toBeVisible();
     await expect(page.getByText(/Checked:/)).toBeVisible();
   });
 

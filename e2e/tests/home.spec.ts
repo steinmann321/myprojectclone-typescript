@@ -5,9 +5,9 @@ test.describe("Home page — user list", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
-    await expect(page.getByText("Alice")).toBeVisible();
+    await expect(page.getByText("Alice", { exact: true })).toBeVisible();
     await expect(page.getByText("alice@example.com")).toBeVisible();
-    await expect(page.getByText("Bob")).toBeVisible();
+    await expect(page.getByText("Bob", { exact: true })).toBeVisible();
   });
 
   test("shows role badges", async ({ page }) => {

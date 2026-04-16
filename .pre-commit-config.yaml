@@ -10,17 +10,55 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-json
-      - id: check-yaml
-        args: [--unsafe]
-      - id: check-toml
       - id: trailing-whitespace
       - id: end-of-file-fixer
 
   - repo: local
     hooks:
+      - id: check-json
+        name: all — validate JSON syntax
+        entry: ./.hooks/check_json.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-yaml
+        name: all — validate YAML syntax
+        entry: ./.hooks/check_yaml.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-toml
+        name: all — validate TOML syntax
+        entry: ./.hooks/check_toml.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-merge-conflict
+        name: all — detect merge conflict markers
+        entry: ./.hooks/check_merge_conflict.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-case-conflict
+        name: all — detect filename case conflicts
+        entry: ./.hooks/check_case_conflict.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: no-commit-to-branch
+        name: all — block direct commits to main
+        entry: ./.hooks/no_commit_to_branch.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: gitleaks
-        name: shared — secrets detection
+        name: all — secrets detection
         entry: ./.hooks/gitleaks.sh
         language: system
         pass_filenames: false

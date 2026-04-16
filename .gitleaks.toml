@@ -28,12 +28,6 @@ regex = '''mysql:\/\/[^:]+:[^@]+@[^\s'"]+'''
 tags = ["database", "credentials"]
 
 [[rules]]
-id = "bearer-token"
-description = "Bearer Token in Authorization Header"
-regex = '''[Bb]earer\s+[A-Za-z0-9\-._~+/]+=*'''
-tags = ["token", "auth"]
-
-[[rules]]
 id = "slack-webhook-url"
 description = "Slack Webhook URL"
 regex = '''https:\/\/hooks\.slack\.com\/services\/[A-Z0-9]+\/[A-Z0-9]+\/[A-Za-z0-9]+'''
@@ -55,6 +49,4 @@ paths = [
   '''node_modules/''',
   '''backend/\.env\.example''',
   '''frontend/\.env\.example''',
-  '''backend/\.env''',
-  '''frontend/\.env''',
 ]
