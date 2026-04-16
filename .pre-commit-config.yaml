@@ -86,23 +86,9 @@ repos:
   # ========================================================================
   # PHASE 3: Code Elimination
   # ========================================================================
-      - id: backend-unused-exports
-        name: backend — unused exports check
-        entry: ./.hooks/unused_exports_backend.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: frontend-knip
-        name: frontend — unused files/exports/deps check
+      - id: knip-all
+        name: all — unused files/exports/deps check (all workspaces)
         entry: ./.hooks/knip.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: frontend-unused-exports
-        name: frontend — unused exports check
-        entry: ./.hooks/unused_exports_frontend.sh
         language: system
         pass_filenames: false
         always_run: true

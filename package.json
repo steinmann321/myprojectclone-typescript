@@ -20,9 +20,7 @@
   },
   "devDependencies": {
     "@tsconfig/strictest": "^2.0.8",
+    "knip": "^6.4.1",
     "typescript": "^5.7.0"
-  },
-  "dependencies": {
-    "next": "^16.2.4"
   }
 }

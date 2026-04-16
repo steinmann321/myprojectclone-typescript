@@ -5,10 +5,9 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["ESNext"],
-    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
     "declaration": true,
     "sourceMap": true,
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
   "exclude": ["node_modules", "dist", ".next"]
