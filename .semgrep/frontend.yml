@@ -1,5 +1,4 @@
 rules:
-  # Frontend numeric constants enforcement
   - id: frontend-enforce-numeric-constants
     languages: [javascript, typescript]
     message: "Use constants for numbers. Put feature constants in frontend/**/constants/ and shared constants in frontend/constants/."
@@ -13,11 +12,6 @@ rules:
       include:
         - /frontend/**
       exclude:
-        # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-        # - constants/**: Where constants are defined (literals expected by design)
-        # - components/ui/**: shadcn/ui component library (Tailwind CSS class strings)
-        # - **/*.test.tsx, **/*.spec.tsx: Test files (test framework patterns)
-        # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
         - /frontend/**/constants/**
         - /frontend/constants/**
         - /frontend/components/ui/**
@@ -28,40 +22,29 @@ rules:
         - /frontend/**/*.spec.tsx
         - /frontend/**/*.spec.ts
 
-  # Frontend string constants enforcement
   - id: frontend-enforce-string-constants
     languages: [javascript, typescript]
     message: "Use constants for strings. Put feature constants in frontend/**/constants/ and shared constants in frontend/constants/."
     severity: ERROR
     patterns:
       - pattern-either:
-          # String assignments
           - pattern: $VAR = "$S"
           - pattern: $VAR = '$S'
-          # String returns
           - pattern: return "$S"
           - pattern: return '$S'
-          # Function arguments with strings
           - pattern: $F(..., "$S", ...)
           - pattern: $F(..., '$S', ...)
-      # Exclude type annotations
       - pattern-not-inside: |
           const $VAR: "$TYPE" = ...
-      # Exclude i18n translation keys
       - pattern-not-inside: t("...")
       - pattern-not-inside: t('...')
-      # Exclude test framework function NAMES (but not test data inside tests)
       - pattern-not-inside: describe("...", ...)
       - pattern-not-inside: it("...", ...)
       - pattern-not-inside: test("...", ...)
-      # Exclude Tailwind CSS utility functions — class strings are styling
-      # primitives, not application data; constants would add noise without
-      # any safety or maintainability benefit
       - pattern-not-inside: cn(...)
       - pattern-not-inside: clsx(...)
       - pattern-not-inside: twMerge(...)
       - pattern-not-inside: cva(...)
-      # Exclude console logging
       - pattern-not-inside: console.log("...")
       - pattern-not-inside: console.error("...")
       - pattern-not-inside: console.warn("...")
@@ -71,11 +54,6 @@ rules:
       include:
         - /frontend/**
       exclude:
-        # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-        # - constants/**: Where constants are defined (literals expected by design)
-        # - components/ui/**: shadcn/ui component library (Tailwind CSS class strings)
-        # - **/*.test.tsx, **/*.spec.tsx: Test files (test framework patterns)
-        # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
         - /frontend/**/constants/**
         - /frontend/constants/**
         - /frontend/components/ui/**
