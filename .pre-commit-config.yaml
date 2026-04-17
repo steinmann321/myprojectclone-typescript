@@ -117,9 +117,16 @@ repos:
         pass_filenames: false
         always_run: true
 
-      - id: frontend-depcheck
-        name: frontend — dependency hygiene
-        entry: ./.hooks/depcheck.sh
+      - id: shared-npm-audit
+        name: shared — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: osv-scan
+        name: all — OSV vulnerability scan (GHSA + NVD + OSS-Fuzz)
+        entry: ./.hooks/osv_scan.sh
         language: system
         pass_filenames: false
         always_run: true

@@ -2,4 +2,4 @@
 set -euo pipefail
 
 cd frontend
-bun audit --audit-level=high
+bun audit --audit-level=moderate
