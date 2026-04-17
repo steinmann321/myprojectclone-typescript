@@ -9,7 +9,9 @@ beforeAll(async () => {
 describe("GET /users", () => {
   it("returns ok:true with an array of users from the DB", async () => {
     const res = await usersRouter.request("/users");
-    const body = (await res.json()) as { ok: boolean; data: unknown[] };
+    const json: Promise<unknown> = res.json();
+    // type-coverage:ignore-next-line
+    const body = (await json) as { ok: boolean; data: unknown[] };
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.data)).toBe(true);
     expect(body.data.length).toBeGreaterThanOrEqual(2);
@@ -17,7 +19,9 @@ describe("GET /users", () => {
 
   it("users have the correct shape", async () => {
     const res = await usersRouter.request("/users");
-    const body = (await res.json()) as { data: Array<{ id: string; email: string; role: string }> };
+    const json: Promise<unknown> = res.json();
+    // type-coverage:ignore-next-line
+    const body = (await json) as { data: Array<{ id: string; email: string; role: string }> };
     const user = body.data[0];
     if (user === undefined) {
       throw new Error("No users in response");

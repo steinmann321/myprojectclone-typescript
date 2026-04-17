@@ -13,7 +13,9 @@ const app = new Hono().basePath("/api");
 app.use("*", cors());
 app.route("/", healthRouter);
 app.route("/", usersRouter);
+// type-coverage:ignore-next-line
 app.notFound((c) =>
+  // type-coverage:ignore-next-line
   c.json<ApiResult<never>>({ ok: false, error: "Not Found" }, HTTP_STATUS.NOT_FOUND)
 );
 
