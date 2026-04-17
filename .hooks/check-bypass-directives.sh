@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Bypass directive enforcement: Block blanket, allow specific
-# Designed for LLM-managed codebase - TypeScript/JavaScript version
+# Linter: Biome (ESLint is not used in this project)
+# TypeScript compiler directives (@ts-*) are checked separately.
 
 BACKEND_DIR="backend/src"
 FRONTEND_DIR="frontend"
@@ -12,32 +13,34 @@ EXIT_CODE=0
 echo "Checking for blanket bypass directives..."
 
 # ============================================================================
-# BLOCKED: Blanket bypasses (no error code specified)
+# BLOCKED: Blanket bypasses (no rule path specified)
 # ============================================================================
 
 check_directory() {
   local dir=$1
   local dir_name=$2
 
-  # Pattern 1: eslint-disable (without rule name)
-  if grep -rn -E '//\s*eslint-disable\s*($|[^-]|//)' "$dir" \
+  # Pattern 1: biome-ignore lint without a specific rule path
+  # Allowed:  // biome-ignore lint/suspicious/noExplicitAny: reason
+  # Banned:   // biome-ignore lint: reason   (suppresses ALL lint rules)
+  if grep -rn -E '//\s*biome-ignore lint\s*:' "$dir" \
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
     --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null | head -1 > /dev/null; then
 
-    echo "ERROR: Blanket '// eslint-disable' found in $dir_name (must specify rule name):"
-    grep -rn -E '//\s*eslint-disable\s*($|[^-]|//)' "$dir" \
+    echo "ERROR: Blanket '// biome-ignore lint' found in $dir_name (must specify rule path):"
+    grep -rn -E '//\s*biome-ignore lint\s*:' "$dir" \
       --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
       --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null
-    echo "Fix: // eslint-disable → // eslint-disable-next-line @typescript-eslint/no-explicit-any"
+    echo "Fix: // biome-ignore lint: → // biome-ignore lint/category/ruleName: Reason"
     EXIT_CODE=1
   fi
 
-  # Pattern 2: @ts-ignore (should use @ts-expect-error with comment)
+  # Pattern 2: @ts-ignore (TypeScript compiler directive — use @ts-expect-error with comment)
   if grep -rn -E '//\s*@ts-ignore\s*$' "$dir" \
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
     --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
 
-    echo "ERROR: Blanket '// @ts-ignore' found in $dir_name (use @ts-expect-error with explanation):"
+    echo "ERROR: '// @ts-ignore' found in $dir_name (use @ts-expect-error with explanation):"
     grep -rn -E '//\s*@ts-ignore\s*$' "$dir" \
       --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
       --include="*.ts" --include="*.tsx" 2>/dev/null
