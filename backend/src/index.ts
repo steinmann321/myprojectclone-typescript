@@ -1,8 +1,8 @@
 import type { ApiResult } from "@myproject/shared";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { HTTP_STATUS } from "./constants/http";
 import { env } from "./env";
-import { HTTP_STATUS } from "./http.constants";
 import { healthRouter } from "./routes/health";
 import { usersRouter } from "./routes/users";
 import { runSeed } from "./seed";

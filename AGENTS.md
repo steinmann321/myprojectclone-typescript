@@ -1,6 +1,6 @@
 # myproject
 
-Bun monorepo: Next.js frontend (:3000) + Hono backend (:3001) + Prisma (SQLite) + Zod schemas in shared/.
+Bun monorepo: Next.js frontend (:3500) + Hono backend (:3501) + Prisma (SQLite) + Zod schemas in shared/.
 
 ## Start / Stop
 
@@ -34,7 +34,7 @@ The project enforces strict code quality on every commit via a 12-phase pre-comm
 
 ## Structure
 
-- `backend/` — Hono HTTP server + Prisma (SQLite) DB, runs on :3001
-- `frontend/` — Next.js 15 App Router, runs on :3000
+- `backend/` — Hono HTTP server + Prisma (SQLite) DB, runs on :3501
+- `frontend/` — Next.js 15 App Router, runs on :3500
 - `shared/`   — `@myproject/shared` Zod schemas + inferred TS types (no build step)
 - `e2e/`      — Playwright real e2e tests (API + UI, auto-starts servers)

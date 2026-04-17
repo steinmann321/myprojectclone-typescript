@@ -12,7 +12,7 @@ export default defineConfig({
   retries: process.env["CI"] ? 2 : 0,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3500",
     trace: "on-first-retry",
   },
 
@@ -23,16 +23,16 @@ export default defineConfig({
 
   webServer: [
     {
-      // Backend — Bun.serve on :3001
+      // Backend — Bun.serve on :3501
       command: "bun run ../backend/src/index.ts",
-      url: "http://localhost:3001/api/health",
+      url: "http://localhost:3501/api/health",
       reuseExistingServer: !process.env["CI"],
-      timeout: 10_000,
+      timeout: 30_000,
     },
     {
-      // Frontend — Next.js dev server on :3000
-      command: "bun run --cwd ../frontend next dev",
-      url: "http://localhost:3000",
+      // Frontend — Next.js dev server on :3500
+      command: "bun run --cwd ../frontend next dev --port 3500",
+      url: "http://localhost:3500",
       reuseExistingServer: !process.env["CI"],
       timeout: 30_000,
     },

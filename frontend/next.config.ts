@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const backendUrl = process.env["BACKEND_URL"] ?? "http://localhost:3001";
+const backendUrl = process.env["BACKEND_URL"] ?? "http://localhost:3501";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

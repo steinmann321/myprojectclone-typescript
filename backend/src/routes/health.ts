@@ -1,8 +1,8 @@
 // type-coverage:ignore-next-line
 import { type ApiResult, type HealthStatus, HealthStatusSchema } from "@myproject/shared";
 import { Hono } from "hono";
+import { HTTP_STATUS } from "../constants/http";
 import { prisma } from "../db";
-import { HTTP_STATUS } from "../http.constants";
 
 export const healthRouter = new Hono();
 

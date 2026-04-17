@@ -9,6 +9,26 @@ module.exports = {
       to: { circular: true },
     },
     {
+      name: "no-unresolvable",
+      severity: "error",
+      comment:
+        "Local imports that cannot be resolved indicate broken references. npm package resolution is validated by TypeScript (Phase 7).",
+      from: {},
+      to: {
+        couldNotResolve: true,
+        pathNot: [
+          "^[^./]", // exclude npm packages — starts without . or / means a package name
+        ],
+      },
+    },
+    {
+      name: "not-to-test",
+      severity: "error",
+      comment: "Production code must not import test files.",
+      from: { pathNot: ["\\.test\\.", "\\.spec\\."] },
+      to: { path: ["\\.test\\.", "\\.spec\\."] },
+    },
+    {
       name: "lib-no-app-import",
       severity: "error",
       comment: "lib/ is a utility layer — it must not import from app/ or components/.",

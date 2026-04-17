@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import { HTTP_STATUS } from "../http.constants";
+import { HTTP_STATUS } from "../constants/http";
 import { runSeed } from "../seed";
 import { healthRouter } from "./health";
 

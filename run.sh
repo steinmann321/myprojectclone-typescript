@@ -9,7 +9,7 @@ mkdir -p "$PID_DIR"
 "$ROOT/stop.sh" 2>/dev/null || true
 
 # Also free the ports if something else is holding them
-for port in 3001 3000; do
+for port in 3501 3500; do
   pid=$(lsof -ti tcp:"$port" 2>/dev/null || true)
   if [ -n "$pid" ]; then
     echo "Freeing port $port (PID $pid)..."
@@ -22,13 +22,13 @@ done
 echo "Starting backend..."
 bun run "$ROOT/backend/src/index.ts" > "$PID_DIR/backend.log" 2>&1 &
 echo $! > "$PID_DIR/backend.pid"
-echo "  backend PID $(cat "$PID_DIR/backend.pid") → http://localhost:3001"
+echo "  backend PID $(cat "$PID_DIR/backend.pid") → http://localhost:3501"
 
 # Frontend
 echo "Starting frontend..."
-bun run --cwd "$ROOT/frontend" next dev > "$PID_DIR/frontend.log" 2>&1 &
+bun run --cwd "$ROOT/frontend" next dev --port 3500 > "$PID_DIR/frontend.log" 2>&1 &
 echo $! > "$PID_DIR/frontend.pid"
-echo "  frontend PID $(cat "$PID_DIR/frontend.pid") → http://localhost:3000"
+echo "  frontend PID $(cat "$PID_DIR/frontend.pid") → http://localhost:3500"
 
 echo ""
 echo "Logs: .pids/backend.log  .pids/frontend.log"

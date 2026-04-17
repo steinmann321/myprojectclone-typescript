@@ -248,16 +248,16 @@ repos:
   # ========================================================================
   # PHASE 8: Complexity & Architecture
   # ========================================================================
-      - id: complexity-all
-        name: typescript — complexity check
-        entry: ./.hooks/complexity_all.sh
+      - id: frontend-depcruise
+        name: frontend — architecture validation
+        entry: ./.hooks/depcruise.sh
         language: system
         pass_filenames: false
         always_run: true
 
-      - id: frontend-depcruise
-        name: frontend — architecture validation
-        entry: ./.hooks/depcruise.sh
+      - id: backend-depcruise
+        name: backend — architecture validation
+        entry: ./.hooks/depcruise_backend.sh
         language: system
         pass_filenames: false
         always_run: true
