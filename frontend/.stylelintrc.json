@@ -7,10 +7,7 @@
         "ignoreAtRules": ["theme", "custom-variant", "apply"]
       }
     ],
-    "selector-pseudo-class-no-unknown": [
-      true,
-      { "ignorePseudoClasses": ["global", "local"] }
-    ],
+    "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": ["global", "local"] }],
 
     "import-notation": "string",
 

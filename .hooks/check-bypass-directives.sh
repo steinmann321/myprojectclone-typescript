@@ -27,11 +27,22 @@ check_directory() {
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
     --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null | head -1 > /dev/null; then
 
-    echo "ERROR: Blanket '// biome-ignore lint' found in $dir_name (must specify rule path):"
+    echo ""
+    echo "ERROR: Blanket 'biome-ignore lint' found in $dir_name"
+    echo ""
     grep -rn -E '//\s*biome-ignore lint\s*:' "$dir" \
       --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
       --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null
-    echo "Fix: // biome-ignore lint: → // biome-ignore lint/category/ruleName: Reason"
+    echo ""
+    echo "  Suppressions are a last resort and a code smell — they should be"
+    echo "  extremely rare. Fix the code; do not silence the rule."
+    echo ""
+    echo "  If you are certain no fix exists, the suppression comment itself"
+    echo "  must make that case. A reviewer reading it must be able to understand"
+    echo "  — without additional context — why the code cannot be changed:"
+    echo ""
+    echo "    // biome-ignore lint/category/ruleName: <compelling reason, not \"needed\" or \"complex\">"
+    echo ""
     EXIT_CODE=1
   fi
 
@@ -40,11 +51,22 @@ check_directory() {
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
     --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
 
-    echo "ERROR: '// @ts-ignore' found in $dir_name (use @ts-expect-error with explanation):"
+    echo ""
+    echo "ERROR: '@ts-ignore' found in $dir_name"
+    echo ""
     grep -rn -E '//\s*@ts-ignore\s*$' "$dir" \
       --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
       --include="*.ts" --include="*.tsx" 2>/dev/null
-    echo "Fix: // @ts-ignore → // @ts-expect-error: Reason for suppression"
+    echo ""
+    echo "  Suppressions are a last resort and a code smell — they should be"
+    echo "  extremely rare. Fix the type error; do not silence the compiler."
+    echo ""
+    echo "  If you are certain no fix exists, the suppression comment itself"
+    echo "  must make that case. A reviewer reading it must be able to understand"
+    echo "  — without additional context — why the type error cannot be resolved:"
+    echo ""
+    echo "    // @ts-expect-error: <compelling reason, not \"needed\" or \"complex\">"
+    echo ""
     EXIT_CODE=1
   fi
 }

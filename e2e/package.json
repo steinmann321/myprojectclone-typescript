@@ -7,9 +7,6 @@
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report"
   },
-  "dependencies": {
-    "@myproject/shared": "workspace:*"
-  },
   "devDependencies": {
     "@playwright/test": "^1.52.0",
     "@types/node": "^22.0.0"
