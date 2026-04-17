@@ -172,6 +172,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: semgrep-security
+        name: all — security rules (eval, Function constructor, child_process)
+        entry: ./.hooks/semgrep_security.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: backend-bypass-directives
         name: backend — bypass directive enforcement
         entry: bash -c './.hooks/check-bypass-directives.sh'

@@ -1,0 +1,27 @@
+rules:
+  # Security rules applied to all TypeScript/JavaScript source in the monorepo.
+  # These rules are intentionally not scoped to a single package — the same
+  # security constraints apply regardless of where the code lives.
+
+  - id: no-eval
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: eval($X)
+    message: "Avoid eval(); use a safe alternative."
+    severity: ERROR
+
+  - id: no-new-function
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: new Function($ARGS)
+    message: "Avoid dynamic Function constructors; they execute arbitrary strings."
+    severity: ERROR
+
+  - id: no-child-process
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('child_process').$METHOD(...)
+          - pattern: import 'child_process'
+    message: "Do not use child_process in application code."
+    severity: ERROR
