@@ -1,25 +1,21 @@
 {
+  "extends": ["stylelint-config-standard"],
   "rules": {
     "at-rule-no-unknown": [
       true,
       {
-        "ignoreAtRules": ["theme", "custom-variant", "layer", "apply"]
+        "ignoreAtRules": ["theme", "custom-variant", "apply"]
       }
     ],
-    "block-no-empty": true,
-    "color-no-invalid-hex": true,
-    "declaration-block-no-duplicate-properties": true,
-    "declaration-block-no-shorthand-property-overrides": true,
-    "font-family-no-duplicate-names": true,
-    "no-duplicate-selectors": true,
-    "property-no-unknown": true,
     "selector-pseudo-class-no-unknown": [
       true,
-      { "ignorePseudoClasses": ["is", "global", "local"] }
+      { "ignorePseudoClasses": ["global", "local"] }
     ],
-    "selector-pseudo-element-no-unknown": true,
-    "selector-type-no-unknown": true,
-    "string-no-newline": true,
-    "unit-no-unknown": true
+
+    "import-notation": "string",
+
+    "lightness-notation": "number",
+
+    "hue-degree-notation": "number"
   }
 }
