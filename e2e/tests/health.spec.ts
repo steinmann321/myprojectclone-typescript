@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const CHECKED_REGEX = /Checked:/;
+
 test.describe("Health page — end-to-end DB fixture flow", () => {
   test("displays status badge and fixture message", async ({ page }) => {
     await page.goto("/health");
@@ -16,7 +18,7 @@ test.describe("Health page — end-to-end DB fixture flow", () => {
   test("shows version and timestamp", async ({ page }) => {
     await page.goto("/health");
     await expect(page.getByText("Version: 1.0.0")).toBeVisible();
-    await expect(page.getByText(/Checked:/)).toBeVisible();
+    await expect(page.getByText(CHECKED_REGEX)).toBeVisible();
   });
 
   test("nav link goes back to home", async ({ page }) => {

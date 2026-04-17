@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if ! bunx @biomejs/biome@1.9.4 check .; then
+if ! bunx @biomejs/biome@2.4.12 check .; then
   echo "" >&2
   echo "ERROR: Biome format/lint check failed (see violations above)." >&2
   echo "" >&2
@@ -14,6 +14,6 @@ if ! bunx @biomejs/biome@1.9.4 check .; then
   echo "  useLiteralKeys       — if triggered on process.env or Bun.env: access must go through" >&2
   echo "                         frontend/lib/env.ts or backend/src/env.ts — never inline" >&2
   echo "" >&2
-  echo "Auto-fix (format + safe lint fixes): bunx @biomejs/biome@1.9.4 check --write ." >&2
+  echo "Auto-fix (format + safe lint fixes): bunx @biomejs/biome@2.4.12 check --write ." >&2
   exit 1
 fi

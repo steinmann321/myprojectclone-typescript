@@ -1,8 +1,8 @@
+export type { HealthStatus } from "./models/health";
+export { HealthStatusSchema } from "./models/health";
+export type { ApiError, ApiResponse, ApiResult, CreateUserInput, User } from "./models/user";
 export {
+  CreateUserSchema,
   UserRoleSchema,
   UserSchema,
-  CreateUserSchema,
 } from "./models/user";
-export type { User, CreateUserInput, ApiResponse, ApiError, ApiResult } from "./models/user";
-export { HealthStatusSchema } from "./models/health";
-export type { HealthStatus } from "./models/health";

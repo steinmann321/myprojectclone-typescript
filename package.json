@@ -1,7 +1,12 @@
 {
   "name": "myproject",
   "private": true,
-  "workspaces": ["shared", "backend", "frontend", "e2e"],
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend",
+    "e2e"
+  ],
   "scripts": {
     "dev": "bun run --parallel dev:backend dev:frontend",
     "dev:backend": "bun --watch run backend/src/index.ts",

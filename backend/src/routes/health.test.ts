@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+import { HTTP_STATUS } from "../http.constants";
 import { runSeed } from "../seed";
 import { healthRouter } from "./health";
 
@@ -9,7 +10,7 @@ beforeAll(async () => {
 describe("GET /health", () => {
   it("returns ok:true with a HealthStatus", async () => {
     const res = await healthRouter.request("/health");
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(HTTP_STATUS.OK);
     const body = (await res.json()) as { ok: boolean; data: { message: string; status: string } };
     expect(body.ok).toBe(true);
     expect(typeof body.data.message).toBe("string");

@@ -21,5 +21,4 @@ export async function runSeed(): Promise<void> {
     update: {},
     create: { email: "bob@example.com", name: "Bob", role: "member" },
   });
-  console.log("Seed complete.");
 }

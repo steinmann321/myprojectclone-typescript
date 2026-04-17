@@ -17,5 +17,4 @@ app.notFound((c) =>
   c.json<ApiResult<never>>({ ok: false, error: "Not Found" }, HTTP_STATUS.NOT_FOUND)
 );
 
-const server = Bun.serve({ port: env.BACKEND_PORT, fetch: app.fetch });
-console.log(`Backend running at http://localhost:${server.port}`);
+Bun.serve({ port: env.BACKEND_PORT, fetch: app.fetch });

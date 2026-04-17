@@ -19,7 +19,9 @@ describe("GET /users", () => {
     const res = await usersRouter.request("/users");
     const body = (await res.json()) as { data: Array<{ id: string; email: string; role: string }> };
     const user = body.data[0];
-    if (user === undefined) throw new Error("No users in response");
+    if (user === undefined) {
+      throw new Error("No users in response");
+    }
     expect(typeof user.id).toBe("string");
     expect(typeof user.email).toBe("string");
     expect(["admin", "member", "viewer"]).toContain(user.role);

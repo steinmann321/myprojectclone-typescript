@@ -1,11 +1,13 @@
-import { env } from "@/lib/env";
 import type { ApiResult, HealthStatus } from "@myproject/shared";
+import { env } from "@/lib/env";
 
 async function getHealth(): Promise<HealthStatus> {
   const backendUrl = env.BACKEND_URL;
   const res = await fetch(`${backendUrl}/api/health`, { cache: "no-store" });
   const result: ApiResult<HealthStatus> = await res.json();
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
   return result.data;
 }
 
