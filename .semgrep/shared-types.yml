@@ -52,13 +52,14 @@ rules:
     languages: [typescript]
     message: "Import DTOs from '@myproject/shared', not from local './dto' directory."
     severity: ERROR
-    pattern-either:
-      - pattern: |
-          import { $$$IMPORTS } from './dto/$FILE'
-      - pattern: |
-          import { $$$IMPORTS } from '../dto/$FILE'
-      - pattern: |
-          import { $$$IMPORTS } from '../../dto/$FILE'
+    patterns:
+      - pattern-either:
+          - pattern: |
+              import { $$$IMPORTS } from './dto/$FILE'
+          - pattern: |
+              import { $$$IMPORTS } from '../dto/$FILE'
+          - pattern: |
+              import { $$$IMPORTS } from '../../dto/$FILE'
     paths:
       include:
         - /backend/src/**

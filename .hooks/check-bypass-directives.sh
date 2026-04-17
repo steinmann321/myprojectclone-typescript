@@ -5,7 +5,7 @@ set -euo pipefail
 # Designed for LLM-managed codebase - TypeScript/JavaScript version
 
 BACKEND_DIR="backend/src"
-FRONTEND_DIR="frontend/src"
+FRONTEND_DIR="frontend"
 E2E_DIR="e2e"
 EXIT_CODE=0
 

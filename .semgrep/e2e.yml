@@ -2,7 +2,7 @@ rules:
   # E2E numeric constants enforcement
   - id: e2e-enforce-numeric-constants
     languages: [javascript, typescript]
-    message: "Use constants for numbers. Put all test constants in e2e-tests/constants/ package only."
+    message: "Use constants for numbers. Put all test constants in e2e/constants/ package only."
     severity: ERROR
     patterns:
       - pattern: $N
@@ -11,21 +11,21 @@ rules:
           regex: '^(?!-?1$|0$)(?:-?[0-9]+(?:\.[0-9]+)?)$'
     paths:
       include:
-        - /e2e-tests/**
+        - /e2e/**
       exclude:
         # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         # - constants/**: Where constants are defined (literals expected by design)
         # - playwright.config.ts: Playwright configuration (framework config)
         # - verify-credentials.cjs: Infrastructure script for pre-commit hook
         # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
-        - /e2e-tests/constants/**
-        - /e2e-tests/playwright.config.ts
-        - /e2e-tests/verify-credentials.cjs
+        - /e2e/constants/**
+        - /e2e/playwright.config.ts
+        - /e2e/verify-credentials.cjs
 
   # E2E string constants enforcement
   - id: e2e-enforce-string-constants
     languages: [javascript, typescript]
-    message: "Use constants for strings. Put all test constants in e2e-tests/constants/ package only."
+    message: "Use constants for strings. Put all test constants in e2e/constants/ package only."
     severity: ERROR
     patterns:
       - pattern-either:
@@ -61,16 +61,16 @@ rules:
       - pattern-not-inside: console.debug("...")
     paths:
       include:
-        - /e2e-tests/**
+        - /e2e/**
       exclude:
         # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         # - constants/**: Where constants are defined (literals expected by design)
         # - playwright.config.ts: Playwright configuration (framework config)
         # - verify-credentials.cjs: Infrastructure script for pre-commit hook
         # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
-        - /e2e-tests/constants/**
-        - /e2e-tests/playwright.config.ts
-        - /e2e-tests/verify-credentials.cjs
+        - /e2e/constants/**
+        - /e2e/playwright.config.ts
+        - /e2e/verify-credentials.cjs
 
   # Shared JavaScript/TypeScript security rules
   - id: no-eval
@@ -105,7 +105,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: playwright-ban-page-pause
     languages: [typescript, javascript]
@@ -115,7 +115,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: playwright-discourage-raw-screenshot
     languages: [typescript, javascript]
@@ -125,7 +125,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   # Black-box E2E enforcement: ban non-UI APIs (no URL reliance)
   - id: e2e-ban-playwright-request
@@ -146,7 +146,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: e2e-ban-fetch-global
     languages: [typescript, javascript]
@@ -156,7 +156,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: e2e-ban-axios-http
     languages: [typescript, typescript]
@@ -171,7 +171,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: e2e-ban-programmatic-navigation
     languages: [typescript, javascript]
@@ -181,7 +181,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   - id: e2e-ban-network-stubbing
     languages: [typescript, javascript]
@@ -193,7 +193,7 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
 
   # Optional cross-framework bans to keep config stack-agnostic
   - id: e2e-ban-cypress-request-visit
@@ -207,4 +207,4 @@ rules:
     severity: ERROR
     paths:
       include:
-        - /e2e-tests/tests/**
+        - /e2e/tests/**
