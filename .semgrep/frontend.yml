@@ -54,6 +54,13 @@ rules:
       - pattern-not-inside: describe("...", ...)
       - pattern-not-inside: it("...", ...)
       - pattern-not-inside: test("...", ...)
+      # Exclude Tailwind CSS utility functions — class strings are styling
+      # primitives, not application data; constants would add noise without
+      # any safety or maintainability benefit
+      - pattern-not-inside: cn(...)
+      - pattern-not-inside: clsx(...)
+      - pattern-not-inside: twMerge(...)
+      - pattern-not-inside: cva(...)
       # Exclude console logging
       - pattern-not-inside: console.log("...")
       - pattern-not-inside: console.error("...")
