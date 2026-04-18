@@ -21,7 +21,20 @@ rules:
     languages: [javascript, typescript]
     patterns:
       - pattern-either:
+          # CommonJS
           - pattern: require('child_process').$METHOD(...)
+          - pattern: require("child_process").$METHOD(...)
+          # ESM named imports  (import { exec } from 'child_process')
+          - pattern: import { $$$IMPORTS } from 'child_process'
+          - pattern: import { $$$IMPORTS } from "child_process"
+          # ESM namespace imports  (import * as cp from 'child_process')
+          - pattern: import * as $NS from 'child_process'
+          - pattern: import * as $NS from "child_process"
+          # ESM default imports  (import cp from 'child_process')
+          - pattern: import $DEFAULT from 'child_process'
+          - pattern: import $DEFAULT from "child_process"
+          # ESM side-effect import
           - pattern: import 'child_process'
+          - pattern: import "child_process"
     message: "Do not use child_process in application code."
     severity: ERROR

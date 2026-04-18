@@ -8,6 +8,7 @@ set -euo pipefail
 BACKEND_DIR="backend/src"
 FRONTEND_DIR="frontend"
 E2E_DIR="e2e"
+SHARED_DIR="shared/src"
 EXIT_CODE=0
 
 echo "Checking for blanket bypass directives..."
@@ -46,15 +47,17 @@ check_directory() {
     EXIT_CODE=1
   fi
 
-  # Pattern 2: @ts-ignore (TypeScript compiler directive — use @ts-expect-error with comment)
-  if grep -rn -E '//\s*@ts-ignore\s*$' "$dir" \
+  # Pattern 2: @ts-ignore (any form — use @ts-expect-error with a comment instead)
+  # The \s*$ anchor is intentionally absent: `// @ts-ignore some reason` still
+  # silences the compiler and must also be rejected.
+  if grep -rn -E '//\s*@ts-ignore' "$dir" \
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
     --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
 
     echo ""
     echo "ERROR: '@ts-ignore' found in $dir_name"
     echo ""
-    grep -rn -E '//\s*@ts-ignore\s*$' "$dir" \
+    grep -rn -E '//\s*@ts-ignore' "$dir" \
       --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
       --include="*.ts" --include="*.tsx" 2>/dev/null
     echo ""
@@ -66,6 +69,24 @@ check_directory() {
     echo "  — without additional context — why the type error cannot be resolved:"
     echo ""
     echo "    // @ts-expect-error: <compelling reason, not \"needed\" or \"complex\">"
+    echo ""
+    EXIT_CODE=1
+  fi
+
+  # Pattern 3: @ts-nocheck (disables type checking for the ENTIRE file)
+  if grep -rn -E '//\s*@ts-nocheck' "$dir" \
+    --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
+    --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
+
+    echo ""
+    echo "ERROR: '@ts-nocheck' found in $dir_name"
+    echo ""
+    grep -rn -E '//\s*@ts-nocheck' "$dir" \
+      --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
+      --include="*.ts" --include="*.tsx" 2>/dev/null
+    echo ""
+    echo "  '@ts-nocheck' disables type checking for the entire file — this is"
+    echo "  never acceptable. Fix the type errors instead."
     echo ""
     EXIT_CODE=1
   fi
@@ -82,6 +103,10 @@ fi
 
 if [ -d "$E2E_DIR" ]; then
   check_directory "$E2E_DIR" "e2e"
+fi
+
+if [ -d "$SHARED_DIR" ]; then
+  check_directory "$SHARED_DIR" "shared"
 fi
 
 # ============================================================================

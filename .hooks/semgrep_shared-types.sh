@@ -2,6 +2,8 @@
 # Hook: Enforce shared types - prevent duplicate type definitions
 set -euo pipefail
 
+export PATH="$HOME/.local/bin:$PATH"
+
 echo "Checking for type definitions outside shared package..."
 
 # Run semgrep to enforce shared types
