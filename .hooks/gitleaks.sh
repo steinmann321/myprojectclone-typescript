@@ -6,7 +6,7 @@ if ! command -v gitleaks &> /dev/null; then
   exit 1
 fi
 
-if ! gitleaks detect --source . --no-git --exit-code 1; then
+if ! gitleaks protect --staged --exit-code 1; then
   echo "" >&2
   echo "ERROR: Secret or credential detected in the finding(s) above." >&2
   echo "  1. Remove the secret from the file." >&2
