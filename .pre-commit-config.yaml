@@ -202,7 +202,7 @@ repos:
 
       - id: backend-bypass-directives
         name: backend — bypass directive enforcement
-        entry: bash -c './.hooks/check-bypass-directives.sh'
+        entry: ./.hooks/check-bypass-directives.sh
         language: system
         pass_filenames: false
         always_run: true
