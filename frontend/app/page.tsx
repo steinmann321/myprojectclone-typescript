@@ -1,16 +1,6 @@
-import type { ApiResult, User } from "@myproject/shared";
+import type { User } from "@myproject/shared";
 import { Button } from "@/components/ui/button";
-import { env } from "@/lib/env";
-
-async function getUsers(): Promise<User[]> {
-  const backendUrl = env.BACKEND_URL;
-  const res = await fetch(`${backendUrl}/api/users`, { cache: "no-store" });
-  const result: ApiResult<User[]> = await res.json();
-  if (!result.ok) {
-    throw new Error(result.error);
-  }
-  return result.data;
-}
+import { getUsers } from "@/lib/api";
 
 export default async function HomePage() {
   const users = await getUsers();

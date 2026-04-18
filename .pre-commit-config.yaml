@@ -276,14 +276,14 @@ repos:
   # PHASE 10: Test Coverage
   # ========================================================================
       - id: backend-tests
-        name: backend — jest tests with coverage
+        name: backend — bun tests with coverage
         entry: ./.hooks/test_backend.sh
         language: system
         pass_filenames: false
         always_run: true
 
       - id: frontend-tests
-        name: frontend — jest tests with coverage
+        name: frontend — bun tests with coverage
         entry: ./.hooks/test_frontend.sh
         language: system
         pass_filenames: false

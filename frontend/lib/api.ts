@@ -1,0 +1,20 @@
+import type { ApiResult, HealthStatus, User } from "@myproject/shared";
+import { env } from "@/lib/env";
+
+export async function getUsers(): Promise<User[]> {
+  const res = await fetch(`${env.BACKEND_URL}/api/users`, { cache: "no-store" });
+  const result: ApiResult<User[]> = await res.json();
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+  return result.data;
+}
+
+export async function getHealth(): Promise<HealthStatus> {
+  const res = await fetch(`${env.BACKEND_URL}/api/health`, { cache: "no-store" });
+  const result: ApiResult<HealthStatus> = await res.json();
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+  return result.data;
+}

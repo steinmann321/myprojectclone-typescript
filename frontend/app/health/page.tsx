@@ -1,15 +1,5 @@
-import type { ApiResult, HealthStatus } from "@myproject/shared";
-import { env } from "@/lib/env";
-
-async function getHealth(): Promise<HealthStatus> {
-  const backendUrl = env.BACKEND_URL;
-  const res = await fetch(`${backendUrl}/api/health`, { cache: "no-store" });
-  const result: ApiResult<HealthStatus> = await res.json();
-  if (!result.ok) {
-    throw new Error(result.error);
-  }
-  return result.data;
-}
+import type { HealthStatus } from "@myproject/shared";
+import { getHealth } from "@/lib/api";
 
 const statusColors: Record<HealthStatus["status"], string> = {
   ok: "bg-green-100 text-green-800",
