@@ -3,9 +3,11 @@ import type { KnipConfig } from "knip";
 const config: KnipConfig = {
   workspaces: {
     "backend": {
-      // entry: src/index.ts auto-detected; test files are explicit entries
-      entry: ["src/**/*.test.ts"],
+      // entry: src/main.ts auto-detected; spec files are explicit entries
+      entry: ["src/**/*.spec.ts"],
       project: ["src/**/*.ts"],
+      // @fastify/cors is used by app.enableCors() via @nestjs/platform-fastify — not imported directly
+      ignoreDependencies: ["@fastify/cors"],
     },
     "frontend": {
       // Next.js plugin auto-detected via next.config.ts; handles App Router entries

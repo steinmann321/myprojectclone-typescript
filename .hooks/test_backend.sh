@@ -48,7 +48,7 @@ done < "$LCOV"
 # Note: files inside any constants/ directory are excluded from the scan below
 # via -not -path '*/constants/*' — consistent with the semgrep constants rules.
 EXCLUDED_SRCS=(
-  "src/index.ts"  # server entry — calls Bun.serve(); importing it starts a live server; covered by e2e
+  "src/main.ts"   # server entry — starts NestJS app when imported; covered by e2e
   "src/env.ts"    # constants object — no functions, no branches; nothing to unit-test
 )
 
@@ -64,7 +64,10 @@ while IFS= read -r f; do
     echo "ERROR: $f is not imported by any test — add a test that imports it" >&2
     presence_failed=1
   fi
-done < <(find src -type f -name '*.ts' -not -name '*.test.ts' -not -path '*/constants/*' | sort)
+done < <(find src -type f -name '*.ts' \
+  -not -name '*.test.ts' \
+  -not -name '*.spec.ts' \
+  -not -path '*/constants/*' | sort)
 
 [ "$presence_failed" -eq 0 ] || exit 1
 

@@ -3,5 +3,5 @@ set -euo pipefail
 
 cd backend
 bunx prisma generate
-bun build ./src/index.ts --target bun --outdir .dist-check
+bunx tsc --outDir .dist-check
 rm -rf .dist-check

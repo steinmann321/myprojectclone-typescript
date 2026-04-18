@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "bun run --parallel dev:backend dev:frontend",
-    "dev:backend": "bun --watch run backend/src/index.ts",
+    "dev:backend": "bun --watch run backend/src/main.ts",
     "dev:frontend": "bun run --cwd frontend next dev --port 3500",
     "build": "bun run build:shared && bun run build:frontend",
     "build:shared": "bun run --cwd shared tsc --noEmit",
@@ -22,6 +22,9 @@
     "typecheck:shared": "bun run --cwd shared tsc --noEmit",
     "typecheck:backend": "bun run --cwd backend tsc --noEmit",
     "typecheck:frontend": "bun run --cwd frontend tsc --noEmit"
+  },
+  "overrides": {
+    "fastify": "^5.8.5"
   },
   "devDependencies": {
     "@tsconfig/strictest": "^2.0.8",

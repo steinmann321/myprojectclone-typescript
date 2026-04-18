@@ -25,6 +25,6 @@ test.describe("Health page — end-to-end DB fixture flow", () => {
 
   test("nav link goes back to home", async ({ page }) => {
     await page.getByRole("link", { name: "Home" }).click();
-    await expect(page).toHaveURL(ROUTES.HOME);
+    await page.waitForURL(ROUTES.HOME);
   });
 });
