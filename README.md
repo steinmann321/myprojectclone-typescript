@@ -38,6 +38,8 @@ Every `git commit` runs a 12-phase pipeline (`fail_fast: true`). Fix the code, n
 
 Validates file syntax, blocks merge-conflict markers and direct commits to `main`, and scans for secrets.
 
+> **Python requirements:** `check-yaml` needs PyYAML (`pip3 install pyyaml`). `check-toml` uses `tomllib` from the Python standard library, which requires **Python ≥ 3.11**. `check-case-conflict` and `gitleaks` require Python 3 and gitleaks to be installed (`brew install gitleaks`).
+
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
 | `trailing-whitespace` | pre-commit/pre-commit-hooks v6.0.0 | — |
