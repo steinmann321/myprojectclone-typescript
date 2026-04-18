@@ -131,6 +131,27 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: backend-trivy
+        name: backend — trivy vulnerability scan (HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-trivy
+        name: frontend — trivy vulnerability scan (HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-trivy
+        name: e2e — trivy vulnerability scan (HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # ========================================================================
   # PHASE 5: Simple Metrics
   # ========================================================================

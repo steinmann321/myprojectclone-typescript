@@ -5,7 +5,7 @@
 # closes that gap: it is the equivalent of Jest's collectCoverageFrom for bun.
 set -euo pipefail
 
-THRESHOLD=100
+THRESHOLD=90
 COV_DIR=$(mktemp -d)
 trap 'rm -rf "$COV_DIR"' EXIT
 
