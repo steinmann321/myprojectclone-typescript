@@ -135,7 +135,7 @@ rules:
         - /e2e/tests/**
 
   - id: e2e-ban-axios-http
-    languages: [typescript, typescript]
+    languages: [typescript]
     patterns:
       - pattern-either:
         - pattern: axios($X)

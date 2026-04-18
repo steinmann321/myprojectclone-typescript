@@ -106,7 +106,7 @@ Limits: ≤ 400 lines for backend/frontend/e2e, ≤ 200 for shared.
 
 ### Phase 6 — Constants + security linting
 
-Semgrep enforces no inline magic numbers/strings and no forbidden patterns; bypass directives, CSS, credentials, and Prisma schema are checked separately.
+Semgrep enforces no inline magic numbers/strings and no forbidden patterns; bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
@@ -115,7 +115,7 @@ Semgrep enforces no inline magic numbers/strings and no forbidden patterns; bypa
 | `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
 | `semgrep-shared-types` | `.hooks/semgrep_shared-types.sh` | `.semgrep/shared-types.yml` |
 | `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
-| `backend-bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
+| `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
 | `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
 | `e2e-credentials` | `.hooks/credentials-check.sh` | — |
 | `prisma-validate` | `.hooks/prisma_validate.sh` | — |
@@ -128,7 +128,7 @@ TypeScript compiler and `type-coverage` run across all four packages; 100% means
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
-| `type-check-all` | `.hooks/type_check_all.sh` | `tsconfig.base.json` |
+| `type-check-all` | `.hooks/type_check_all.sh` | each package's `tsconfig.json` (extends `tsconfig.base.json`) |
 | `backend-type-coverage` | `.hooks/type-coverage_backend.sh` | — |
 | `frontend-type-coverage` | `.hooks/type-coverage_frontend.sh` | — |
 | `e2e-type-coverage` | `.hooks/type-coverage_e2e.sh` | — |
