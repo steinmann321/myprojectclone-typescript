@@ -265,30 +265,9 @@ repos:
   # ========================================================================
   # PHASE 9: Duplication
   # ========================================================================
-      - id: jscpd-frontend-e2e
-        name: shared — duplication check (frontend + e2e)
-        entry: ./.hooks/jscpd-frontend-e2e.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: jscpd-backend
-        name: backend — duplicate code detection
-        entry: ./.hooks/jscpd_backend.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: jscpd-frontend
-        name: frontend — duplicate code detection
-        entry: ./.hooks/jscpd_frontend.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: jscpd-e2e
-        name: e2e — duplicate code detection
-        entry: ./.hooks/jscpd_e2e.sh
+      - id: jscpd-all
+        name: all — duplicate code detection (zero tolerance)
+        entry: ./.hooks/jscpd_all.sh
         language: system
         pass_filenames: false
         always_run: true

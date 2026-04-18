@@ -2,10 +2,6 @@
   "threshold": 0,
   "reporters": ["console"],
   "ignore": [
-    "**/*.test.ts",
-    "**/*.spec.ts",
-    "**/*.test.tsx",
-    "**/*.spec.tsx",
     "**/node_modules/**",
     "**/dist/**",
     "**/.next/**"
