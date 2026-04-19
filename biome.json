@@ -8,7 +8,6 @@
       "!**/.next",
       "!**/dist",
       "!**/.dist-check",
-      "!**/*.config.*",
       "!next-env.d.ts"
     ]
   },
@@ -110,6 +109,15 @@
   "overrides": [
     {
       "includes": ["**/env.ts"],
+      "linter": {
+        "rules": {
+          "correctness": { "noProcessGlobal": "off" },
+          "style": { "noProcessEnv": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.config.ts", "**/*.config.mjs"],
       "linter": {
         "rules": {
           "correctness": { "noProcessGlobal": "off" },
