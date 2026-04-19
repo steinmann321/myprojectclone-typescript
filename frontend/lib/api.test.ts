@@ -1,5 +1,6 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import type { ApiResult, HealthStatus, User } from "@myproject/shared";
+import { IsoTimestampSchema, SemanticVersionSchema } from "@myproject/shared";
 import { getHealth, getUsers } from "./api";
 
 const mockUser: User = {
@@ -10,11 +11,16 @@ const mockUser: User = {
   createdAt: "2024-01-01T00:00:00.000Z",
 };
 
+const healthFixture = {
+  version: "1.0.0",
+  timestamp: "2024-01-01T00:00:00.000Z",
+};
+
 const mockHealth: HealthStatus = {
   status: "ok",
   message: "database fixture",
-  version: "1.0.0",
-  timestamp: "2024-01-01T00:00:00.000Z",
+  version: SemanticVersionSchema.parse(healthFixture.version),
+  timestamp: IsoTimestampSchema.parse(healthFixture.timestamp),
 };
 
 function makeFetchMock(body: unknown) {

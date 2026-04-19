@@ -186,9 +186,9 @@ repos:
         pass_filenames: false
         always_run: true
 
-      - id: semgrep-shared-types
-        name: shared types — enforce imports from @myproject/shared
-        entry: ./.hooks/semgrep_shared-types.sh
+      - id: semgrep-shared-arch
+        name: shared — architecture enforcement (structure + consumer redefinition)
+        entry: ./.hooks/semgrep_shared-arch.sh
         language: system
         pass_filenames: false
         always_run: true
@@ -286,6 +286,13 @@ repos:
       - id: backend-depcruise
         name: backend — architecture validation
         entry: ./.hooks/depcruise_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-depcruise
+        name: shared — architecture validation
+        entry: ./.hooks/depcruise_shared.sh
         language: system
         pass_filenames: false
         always_run: true

@@ -121,7 +121,7 @@ Semgrep enforces no inline magic numbers/strings and no forbidden patterns (incl
 | `semgrep-backend` | `.hooks/semgrep_backend.sh` | `.semgrep/backend.yml` |
 | `semgrep-frontend` | `.hooks/semgrep_frontend.sh` | `.semgrep/frontend.yml`, `.semgrep/frontend-testid.yml` |
 | `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
-| `semgrep-shared-types` | `.hooks/semgrep_shared-types.sh` | `.semgrep/shared-types.yml` |
+| `semgrep-shared-arch` | `.hooks/semgrep_shared-arch.sh` | `.semgrep/shared-structure.yml`, `.semgrep/shared-consumers.yml` |
 | `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
 | `eslint-promises` | `.hooks/eslint_promises.sh` | `eslint.promises.config.mjs` |
 | `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |

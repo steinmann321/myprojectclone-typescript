@@ -1,4 +1,5 @@
 import type { ApiResult, HealthStatus, User } from "@myproject/shared";
+import { HEALTH_ROUTE } from "@myproject/shared";
 import { env } from "@/lib/env";
 
 export async function getUsers(): Promise<User[]> {
@@ -11,7 +12,7 @@ export async function getUsers(): Promise<User[]> {
 }
 
 export async function getHealth(): Promise<HealthStatus> {
-  const res = await fetch(`${env.BACKEND_URL}/api/health`, { cache: "no-store" });
+  const res = await fetch(`${env.BACKEND_URL}${HEALTH_ROUTE}`, { cache: "no-store" });
   const result: ApiResult<HealthStatus> = await res.json();
   if (!result.ok) {
     throw new Error(result.error);

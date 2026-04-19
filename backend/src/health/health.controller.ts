@@ -1,4 +1,5 @@
 import type { ApiResult, HealthStatus } from "@myproject/shared";
+import { HEALTH_ERROR_MESSAGES } from "@myproject/shared";
 import { Controller, Get, HttpException } from "@nestjs/common";
 import { HTTP_STATUS } from "../constants/http";
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata
@@ -13,7 +14,7 @@ export class HealthController {
     const health = await this.healthService.getHealth();
     if (!health) {
       throw new HttpException(
-        { ok: false, error: "Health record not found" } satisfies ApiResult<never>,
+        { ok: false, error: HEALTH_ERROR_MESSAGES.RECORD_NOT_FOUND } satisfies ApiResult<never>,
         HTTP_STATUS.INTERNAL_SERVER_ERROR
       );
     }

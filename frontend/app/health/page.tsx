@@ -1,4 +1,5 @@
 import type { HealthStatus } from "@myproject/shared";
+import { isHealthOk } from "@myproject/shared";
 import { getHealth } from "@/lib/api";
 
 const statusColors: Record<HealthStatus["status"], string> = {
@@ -9,6 +10,7 @@ const statusColors: Record<HealthStatus["status"], string> = {
 
 export default async function HealthPage() {
   const health = await getHealth();
+  const healthy = isHealthOk(health.status);
   return (
     <div className="p-8 max-w-xl">
       <h1 className="text-3xl font-bold mb-6">System Health</h1>
@@ -21,6 +23,7 @@ export default async function HealthPage() {
           >
             {health.status.toUpperCase()}
           </span>
+          {healthy && <span className="text-xs text-green-600 font-medium">&#x2713; Healthy</span>}
         </div>
 
         {/* This text is inserted by the DB fixture and served end-to-end */}

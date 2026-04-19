@@ -1,6 +1,6 @@
 import type { HealthStatus } from "@myproject/shared";
 // type-coverage:ignore-next-line
-import { HealthStatusSchema } from "@myproject/shared";
+import { HealthStatusSchema, IsoTimestampSchema, SemanticVersionSchema } from "@myproject/shared";
 import { Injectable } from "@nestjs/common";
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata
 import { PrismaService } from "../prisma/prisma.service";
@@ -18,8 +18,8 @@ export class HealthService {
       // type-coverage:ignore-next-line
       status: HealthStatusSchema.shape.status.parse(row.status),
       message: row.message,
-      version: row.version,
-      timestamp: new Date().toISOString(),
+      version: SemanticVersionSchema.parse(row.version),
+      timestamp: IsoTimestampSchema.parse(new Date().toISOString()),
     };
   }
 }

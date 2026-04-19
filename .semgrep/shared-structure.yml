@@ -1,0 +1,98 @@
+rules:
+  # -------------------------------------------------------------------------
+  # Naming conventions
+  # -------------------------------------------------------------------------
+
+  # Exported Zod consts in shared/ must end in Schema
+  - id: shared-schema-naming
+    languages: [typescript]
+    message: "Exported Zod schema in shared/ must be named with a 'Schema' suffix. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export const $NAME = z.$METHOD(...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: "^(?!.*Schema$).*$"
+    paths:
+      include:
+        - /shared/src/**
+
+  # Exported types in dtos/ must end in Dto, Request, Response, Input, or Payload
+  - id: shared-dto-type-suffix
+    languages: [typescript]
+    message: "Exported types in shared/dtos/ must end in Dto, Request, Response, Input, or Payload. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export type $NAME = $TYPE
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: "^(?!.*(Dto|Request|Response|Input|Payload)$).*$"
+    paths:
+      include:
+        - /shared/src/dtos/**
+
+  # Exported types in events/ must end in Event or Message
+  - id: shared-event-type-suffix
+    languages: [typescript]
+    message: "Exported types in shared/events/ must end in Event or Message. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export type $NAME = $TYPE
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: "^(?!.*(Event|Message)$).*$"
+    paths:
+      include:
+        - /shared/src/events/**
+
+  # -------------------------------------------------------------------------
+  # Layer placement — fire on models/user.ts violations
+  # -------------------------------------------------------------------------
+
+  # CRUD-prefixed schemas must not live in models/
+  - id: models-no-crud-schemas
+    languages: [typescript]
+    message: "CRUD schemas (Create/Update/Delete/Patch/Upsert prefix) belong in dtos/, not models/. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export const $NAME = z.$METHOD(...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: "^(Create|Update|Delete|Patch|Upsert).*"
+    paths:
+      include:
+        - /shared/src/models/**
+
+  # Types with Input/Payload/Response/Result suffix must not live in models/
+  - id: models-no-dto-types
+    languages: [typescript]
+    message: "Types ending in Input, Payload, Response, or Result belong in dtos/, not models/. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export type $NAME = $TYPE
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: ".*(Input|Payload|Response|Result)$"
+    paths:
+      include:
+        - /shared/src/models/**
+
+  # Types with Api prefix must not live in models/
+  - id: models-no-api-prefix
+    languages: [typescript]
+    message: "Types starting with 'Api' belong in dtos/, not models/. Found: $NAME"
+    severity: ERROR
+    patterns:
+      - pattern: |
+          export type $NAME = $TYPE
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: "^Api.*"
+    paths:
+      include:
+        - /shared/src/models/**

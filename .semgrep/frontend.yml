@@ -1,7 +1,7 @@
 rules:
   - id: frontend-enforce-numeric-constants
     languages: [javascript, typescript]
-    message: "Use constants for numbers. Put feature constants in frontend/**/constants/ and shared constants in frontend/constants/."
+    message: "Use constants for numbers. Put feature constants in frontend/**/constants/ and cross-cutting constants in @myproject/shared (shared/src/constants/)."
     severity: ERROR
     patterns:
       - pattern: $N
@@ -20,7 +20,7 @@ rules:
 
   - id: frontend-enforce-string-constants
     languages: [javascript, typescript]
-    message: "Use constants for strings. Put feature constants in frontend/**/constants/ and shared constants in frontend/constants/."
+    message: "Use constants for strings. Put feature constants in frontend/**/constants/ and cross-cutting constants in @myproject/shared (shared/src/constants/)."
     severity: ERROR
     patterns:
       - pattern-either:
