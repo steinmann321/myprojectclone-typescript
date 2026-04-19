@@ -110,9 +110,9 @@ Limits: ≤ 400 lines for backend/frontend/e2e, ≤ 200 for shared.
 
 ### Phase 6 — Constants + security linting
 
-Semgrep enforces no inline magic numbers/strings and no forbidden patterns across **all** TypeScript files, including test files — test code is held to the same standard as production code. Bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
+Semgrep enforces no inline magic numbers/strings and no forbidden patterns (including Prisma raw SQL injection vectors) across **all** TypeScript files, including test files — test code is held to the same standard as production code. `eslint-promises` performs type-aware floating-promise detection that Biome cannot provide. Bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
 
-> **Tool requirements:** The five `semgrep-*` hooks need semgrep: `pip install semgrep`.
+> **Tool requirements:** The five `semgrep-*` hooks need semgrep: `pip install semgrep`. `eslint-promises` uses ESLint installed via `bun install` — no separate setup required.
 >
 > **`e2e-credentials` behaviour:** `credentials-check.sh` runs `e2e/verify-credentials.cjs` when the file exists. If it is absent the hook exits 0 (skipped). Ensure `verify-credentials.cjs` is present to activate the check.
 
@@ -123,6 +123,7 @@ Semgrep enforces no inline magic numbers/strings and no forbidden patterns acros
 | `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
 | `semgrep-shared-types` | `.hooks/semgrep_shared-types.sh` | `.semgrep/shared-types.yml` |
 | `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
+| `eslint-promises` | `.hooks/eslint_promises.sh` | `eslint.promises.config.mjs` |
 | `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
 | `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
 | `e2e-credentials` | `.hooks/credentials-check.sh` | `e2e/verify-credentials.cjs` |
@@ -225,3 +226,7 @@ bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint is
 | `no-circular` (depcruise) | Restructure imports to break the cycle |
 | `services-no-controllers` (depcruise) | Remove the controller import from the service |
 | File exceeds line limit | Split into smaller modules |
+| `no-floating-promises` | `await` the call, or prefix with `void` if intentionally fire-and-forget |
+| `no-misused-promises` | Don't pass async callbacks to `forEach`/`map`; use `for...of` with `await` instead |
+| `backend-prisma-raw-unsafe` | Replace `$queryRawUnsafe`/`$executeRawUnsafe` with the `Prisma.sql` tagged template |
+| `backend-prisma-raw-plain-string` | Replace untagged template/string with `Prisma.sql`: `prisma.$queryRaw(Prisma.sql\`...\`)` |

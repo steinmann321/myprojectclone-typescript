@@ -2,6 +2,10 @@ import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
   workspaces: {
+    ".": {
+      // eslint.promises.config.mjs is consumed by the CLI via --config, not module-imported
+      entry: ["eslint.promises.config.mjs"],
+    },
     "backend": {
       // entry: src/main.ts auto-detected; spec files are explicit entries
       entry: ["src/**/*.spec.ts"],

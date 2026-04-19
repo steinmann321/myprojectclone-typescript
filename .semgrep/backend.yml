@@ -60,3 +60,34 @@ rules:
           - /backend/src/constants/**
           - /backend/prisma/migrations/**
           - /backend/src/main.ts
+
+  # --- SQL injection ---
+
+  - id: backend-prisma-raw-unsafe
+    languages: [typescript]
+    message: >
+      $queryRawUnsafe/$executeRawUnsafe bypass Prisma's parameterization entirely and are
+      unconditionally unsafe. Use $queryRaw(Prisma.sql`...`) or $executeRaw(Prisma.sql`...`) instead.
+    severity: ERROR
+    pattern-either:
+      - pattern: $PRISMA.$queryRawUnsafe(...)
+      - pattern: $PRISMA.$executeRawUnsafe(...)
+    paths:
+      include:
+        - /backend/src/**
+
+  - id: backend-prisma-raw-plain-string
+    languages: [typescript]
+    message: >
+      A plain string or untagged template literal passed to $queryRaw/$executeRaw is a SQL
+      injection vector. Use the Prisma.sql tagged template instead:
+      await prisma.$queryRaw(Prisma.sql`SELECT ... WHERE id = ${param}`)
+    severity: ERROR
+    pattern-either:
+      - pattern: $PRISMA.$queryRaw("...")
+      - pattern: $PRISMA.$queryRaw(`...`)
+      - pattern: $PRISMA.$executeRaw("...")
+      - pattern: $PRISMA.$executeRaw(`...`)
+    paths:
+      include:
+        - /backend/src/**
