@@ -13,11 +13,7 @@ rules:
       include:
         - /e2e/**
       exclude:
-        # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-        # - constants/**: Where constants are defined (literals expected by design)
-        # - playwright.config.ts: Playwright configuration (framework config)
-        # - verify-credentials.cjs: Infrastructure script for pre-commit hook
-        # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+        # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         - /e2e/constants/**
         - /e2e/playwright.config.ts
         - /e2e/verify-credentials.cjs
@@ -63,11 +59,7 @@ rules:
       include:
         - /e2e/**
       exclude:
-        # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-        # - constants/**: Where constants are defined (literals expected by design)
-        # - playwright.config.ts: Playwright configuration (framework config)
-        # - verify-credentials.cjs: Infrastructure script for pre-commit hook
-        # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+        # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         - /e2e/constants/**
         - /e2e/playwright.config.ts
         - /e2e/verify-credentials.cjs

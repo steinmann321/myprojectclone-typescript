@@ -81,6 +81,8 @@ Knip scans all four workspaces for unused files, exports, and dependencies.
 
 Three independent scanners check every workspace for known CVEs and advisory database matches.
 
+> **Tool requirements:** `osv-scan` needs `brew install osv-scanner`. The three `trivy` hooks need `brew install trivy`.
+
 | Hook ID | Implementation | Threshold |
 |---------|---------------|-----------|
 | `backend-npm-audit` | `.hooks/npm_audit_backend.sh` | ≥ moderate |
@@ -108,7 +110,11 @@ Limits: ≤ 400 lines for backend/frontend/e2e, ≤ 200 for shared.
 
 ### Phase 6 — Constants + security linting
 
-Semgrep enforces no inline magic numbers/strings and no forbidden patterns; bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
+Semgrep enforces no inline magic numbers/strings and no forbidden patterns across **all** TypeScript files, including test files — test code is held to the same standard as production code. Bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
+
+> **Tool requirements:** The five `semgrep-*` hooks need semgrep: `pip install semgrep`.
+>
+> **`e2e-credentials` behaviour:** `credentials-check.sh` runs `e2e/verify-credentials.cjs` when the file exists. If it is absent the hook exits 0 (skipped). Ensure `verify-credentials.cjs` is present to activate the check.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
@@ -119,7 +125,7 @@ Semgrep enforces no inline magic numbers/strings and no forbidden patterns; bypa
 | `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
 | `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
 | `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
-| `e2e-credentials` | `.hooks/credentials-check.sh` | — |
+| `e2e-credentials` | `.hooks/credentials-check.sh` | `e2e/verify-credentials.cjs` |
 | `prisma-validate` | `.hooks/prisma_validate.sh` | — |
 
 ---
@@ -212,7 +218,7 @@ bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint is
 | Coverage below 90% | Add tests until function and line coverage reach ≥ 90% |
 | Knip unused export | Remove it or add it to the public API surface |
 | jscpd duplication | Extract into a shared utility |
-| `noMagicNumbers` / semgrep constants | Move to a `constants/` file |
+| `noMagicNumbers` / semgrep constants | Move to a `constants/` file — this applies to test files too; place test data in the package's `constants/` directory |
 | `noExplicitAny` | Replace with a specific type or `unknown` |
 | `noReExportAll` | Replace `export * from '…'` with named exports |
 | `backend-no-dto-definitions` | Define in `shared/` and import from `@myproject/shared` |

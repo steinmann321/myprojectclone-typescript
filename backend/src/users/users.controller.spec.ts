@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { beforeAll, describe, expect, it } from "bun:test";
 import { Test } from "@nestjs/testing";
+import { MOCK_USER_COUNT } from "../constants/test";
 import { PrismaService } from "../prisma/prisma.service";
 import { UsersController } from "./users.controller";
 // Import to ensure users.module.ts is included in LCOV
@@ -53,7 +54,7 @@ describe("UsersController", () => {
       return;
     }
     expect(Array.isArray(result.data)).toBe(true);
-    expect(result.data.length).toBeGreaterThanOrEqual(2);
+    expect(result.data.length).toBeGreaterThanOrEqual(MOCK_USER_COUNT);
   });
 
   it("users have the correct shape", async () => {

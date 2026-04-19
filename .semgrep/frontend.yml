@@ -17,10 +17,6 @@ rules:
         - /frontend/components/ui/**
         - /frontend/app/**/page.tsx
         - /frontend/app/**/layout.tsx
-        - /frontend/**/*.test.tsx
-        - /frontend/**/*.test.ts
-        - /frontend/**/*.spec.tsx
-        - /frontend/**/*.spec.ts
 
   - id: frontend-enforce-string-constants
     languages: [javascript, typescript]
@@ -41,6 +37,7 @@ rules:
       - pattern-not-inside: describe("...", ...)
       - pattern-not-inside: it("...", ...)
       - pattern-not-inside: test("...", ...)
+      - pattern-not-inside: spyOn(...)
       - pattern-not-inside: cn(...)
       - pattern-not-inside: clsx(...)
       - pattern-not-inside: twMerge(...)
@@ -59,7 +56,3 @@ rules:
         - /frontend/components/ui/**
         - /frontend/app/**/page.tsx
         - /frontend/app/**/layout.tsx
-        - /frontend/**/*.test.tsx
-        - /frontend/**/*.test.ts
-        - /frontend/**/*.spec.tsx
-        - /frontend/**/*.spec.ts

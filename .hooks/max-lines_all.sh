@@ -30,7 +30,7 @@ while IFS= read -r file; do
     echo "ERROR: $file has $lines lines (max $MAX_LINES_PROD)" >&2
     violations=$((violations + 1))
   fi
-done < <(find frontend -type f \( -name "*.ts" -o -name "*.tsx" \) ! -name "*.spec.ts" ! -name "*.test.ts" ! -path "*/node_modules/*" ! -path "*/.next/*")
+done < <(find frontend -type f \( -name "*.ts" -o -name "*.tsx" \) ! -name "*.spec.ts" ! -name "*.test.ts" ! -name "*.spec.tsx" ! -name "*.test.tsx" ! -path "*/node_modules/*" ! -path "*/.next/*")
 
 while IFS= read -r file; do
   lines=$(wc -l < "$file")
@@ -38,7 +38,7 @@ while IFS= read -r file; do
     echo "ERROR: $file has $lines lines (max $MAX_LINES_TEST)" >&2
     violations=$((violations + 1))
   fi
-done < <(find frontend -type f \( -name "*.spec.ts" -o -name "*.test.ts" \) ! -path "*/node_modules/*")
+done < <(find frontend -type f \( -name "*.spec.ts" -o -name "*.test.ts" -o -name "*.spec.tsx" -o -name "*.test.tsx" \) ! -path "*/node_modules/*")
 
 while IFS= read -r file; do
   lines=$(wc -l < "$file")

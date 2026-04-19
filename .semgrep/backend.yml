@@ -19,15 +19,8 @@ rules:
       include:
         - /backend/src/**
       exclude:
-          # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-          # - constants/**: Where constants are defined (literals expected by design)
-          # - *.spec.ts, *.test.ts: Test files (test data often uses literals)
-          # - prisma/migrations/**: Prisma auto-generated code
-          # - main.ts: Bootstrap file (port numbers, etc.)
-          # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+          # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
           - /backend/src/constants/**
-          - /backend/src/**/*.spec.ts
-          - /backend/src/**/*.test.ts
           - /backend/prisma/migrations/**
           - /backend/src/main.ts
           - /backend/src/env.ts
@@ -63,14 +56,7 @@ rules:
       include:
         - /backend/src/**
       exclude:
-          # JUSTIFIED EXCEPTIONS - DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
-          # - constants/**: Where constants are defined (literals expected by design)
-          # - *.spec.ts, *.test.ts: Test files (test data often uses literals)
-          # - prisma/migrations/**: Prisma auto-generated code
-          # - main.ts: Bootstrap file
-          # Adding exceptions here weakens enforcement - only add if absolutely unavoidable
+          # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
           - /backend/src/constants/**
-          - /backend/src/**/*.spec.ts
-          - /backend/src/**/*.test.ts
           - /backend/prisma/migrations/**
           - /backend/src/main.ts

@@ -20,9 +20,6 @@ rules:
     paths:
       include:
         - /backend/src/**
-      exclude:
-        - /backend/src/**/*.spec.ts
-        - /backend/src/**/*.test.ts
 
   # Enforce shared types - Frontend (no Response/Dto interfaces)
   - id: frontend-no-dto-definitions
@@ -46,11 +43,6 @@ rules:
       include:
         - /frontend/lib/**
         - /frontend/types/**
-      exclude:
-        - /frontend/**/*.test.ts
-        - /frontend/**/*.test.tsx
-        - /frontend/**/*.spec.ts
-        - /frontend/**/*.spec.tsx
 
   # Enforce imports from shared package in backend
   - id: backend-import-dto-from-local
@@ -69,5 +61,4 @@ rules:
       include:
         - /backend/src/**
       exclude:
-        - /backend/src/**/*.spec.ts
         - /backend/src/**/dto/**
