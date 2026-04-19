@@ -32,6 +32,7 @@ export function safeEvalAlternative(code: string): unknown {
 
 // ─── no-new-function ─────────────────────────────────────────────────────────
 
+// biome-ignore lint/complexity/noBannedTypes: intentional semgrep test fixture
 export function newFunctionViolation(): Function {
   // ruleid: no-new-function
   return new Function("a", "return a + 1");

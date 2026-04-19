@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { beforeAll, describe, expect, it } from "bun:test";
-import type { ApiResult } from "@myproject/shared";
+import type { ApiResultPayload } from "@myproject/shared";
 import { HttpException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { HTTP_STATUS } from "../constants/http";
@@ -78,7 +78,7 @@ describe("HealthController", () => {
       const httpEx = err as HttpException;
       expect(httpEx.getStatus()).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR);
       // type-coverage:ignore-next-line
-      const body = httpEx.getResponse() as ApiResult<never>;
+      const body = httpEx.getResponse() as ApiResultPayload<never>;
       expect(body.ok).toBe(false);
       if (!body.ok) {
         expect(body.error).toBe("Health record not found");

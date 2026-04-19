@@ -1,6 +1,11 @@
 import { describe, expect, it, spyOn } from "bun:test";
-import type { ApiResult, HealthStatus, User } from "@myproject/shared";
-import { IsoTimestampSchema, SemanticVersionSchema } from "@myproject/shared";
+import type { ApiResultPayload, HealthStatus, User } from "@myproject/shared";
+import {
+  IsoTimestampSchema,
+  isHealthDegraded,
+  isHealthOk,
+  SemanticVersionSchema,
+} from "@myproject/shared";
 import { getHealth, getUsers } from "./api";
 
 const mockUser: User = {
@@ -31,7 +36,7 @@ function makeFetchMock(body: unknown) {
 
 describe("getUsers()", () => {
   it("returns users array on success response", async () => {
-    const payload: ApiResult<User[]> = { ok: true, data: [mockUser] };
+    const payload: ApiResultPayload<User[]> = { ok: true, data: [mockUser] };
     const spy = makeFetchMock(payload);
     try {
       expect(await getUsers()).toEqual([mockUser]);
@@ -41,7 +46,7 @@ describe("getUsers()", () => {
   });
 
   it("throws the error message on failure response", async () => {
-    const payload: ApiResult<User[]> = { ok: false, error: "unauthorized" };
+    const payload: ApiResultPayload<User[]> = { ok: false, error: "unauthorized" };
     const spy = makeFetchMock(payload);
     try {
       await expect(getUsers()).rejects.toThrow("unauthorized");
@@ -53,7 +58,7 @@ describe("getUsers()", () => {
 
 describe("getHealth()", () => {
   it("returns health status on success response", async () => {
-    const payload: ApiResult<HealthStatus> = { ok: true, data: mockHealth };
+    const payload: ApiResultPayload<HealthStatus> = { ok: true, data: mockHealth };
     const spy = makeFetchMock(payload);
     try {
       expect(await getHealth()).toEqual(mockHealth);
@@ -63,12 +68,40 @@ describe("getHealth()", () => {
   });
 
   it("throws the error message on failure response", async () => {
-    const payload: ApiResult<HealthStatus> = { ok: false, error: "service down" };
+    const payload: ApiResultPayload<HealthStatus> = { ok: false, error: "service down" };
     const spy = makeFetchMock(payload);
     try {
       await expect(getHealth()).rejects.toThrow("service down");
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("isHealthOk()", () => {
+  it("returns true for ok status", () => {
+    expect(isHealthOk("ok")).toBe(true);
+  });
+
+  it("returns false for degraded status", () => {
+    expect(isHealthOk("degraded")).toBe(false);
+  });
+
+  it("returns false for down status", () => {
+    expect(isHealthOk("down")).toBe(false);
+  });
+});
+
+describe("isHealthDegraded()", () => {
+  it("returns false for ok status", () => {
+    expect(isHealthDegraded("ok")).toBe(false);
+  });
+
+  it("returns true for degraded status", () => {
+    expect(isHealthDegraded("degraded")).toBe(true);
+  });
+
+  it("returns true for down status", () => {
+    expect(isHealthDegraded("down")).toBe(true);
   });
 });
