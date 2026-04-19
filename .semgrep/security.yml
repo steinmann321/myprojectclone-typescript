@@ -13,7 +13,8 @@ rules:
   - id: no-new-function
     languages: [javascript, typescript]
     patterns:
-      - pattern: new Function($ARGS)
+      # Use ... to match zero or more arguments (variadic) — $ARGS only matches exactly one.
+      - pattern: new Function(...)
     message: "Avoid dynamic Function constructors; they execute arbitrary strings."
     severity: ERROR
 
@@ -27,14 +28,72 @@ rules:
           # ESM named imports  (import { exec } from 'child_process')
           - pattern: import { $$$IMPORTS } from 'child_process'
           - pattern: import { $$$IMPORTS } from "child_process"
+          # ESM named imports with node: protocol (Biome enforces this form)
+          - pattern: import { $$$IMPORTS } from 'node:child_process'
+          - pattern: import { $$$IMPORTS } from "node:child_process"
           # ESM namespace imports  (import * as cp from 'child_process')
           - pattern: import * as $NS from 'child_process'
           - pattern: import * as $NS from "child_process"
+          - pattern: import * as $NS from 'node:child_process'
+          - pattern: import * as $NS from "node:child_process"
           # ESM default imports  (import cp from 'child_process')
           - pattern: import $DEFAULT from 'child_process'
           - pattern: import $DEFAULT from "child_process"
+          - pattern: import $DEFAULT from 'node:child_process'
+          - pattern: import $DEFAULT from "node:child_process"
           # ESM side-effect import
           - pattern: import 'child_process'
           - pattern: import "child_process"
+          - pattern: import 'node:child_process'
+          - pattern: import "node:child_process"
     message: "Do not use child_process in application code."
     severity: ERROR
+
+  - id: no-dangerous-inner-html
+    languages: [javascript, typescript]
+    pattern-regex: 'dangerouslySetInnerHTML\s*='
+    message: >
+      Do not use dangerouslySetInnerHTML — it bypasses React's XSS protection.
+      If sanitized HTML injection is strictly necessary, use DOMPurify and
+      document the exception with a specific biome-ignore suppression comment.
+    severity: ERROR
+
+  - id: no-hardcoded-localhost
+    languages: [javascript, typescript]
+    pattern-regex: 'https?://localhost'
+    message: >
+      Hardcoded localhost URL detected. Use environment variables or configuration
+      constants (e.g. env.NEXT_PUBLIC_API_URL) instead of hardcoding localhost addresses.
+    severity: ERROR
+    paths:
+      exclude:
+        # Config files legitimately set baseURL / server addresses
+        - "**/*.config.ts"
+        - "**/*.config.mjs"
+        - "**/*.config.cjs"
+        # Unit/integration tests may reference localhost for test servers
+        - "**/*.spec.ts"
+        - "**/*.test.ts"
+        # The env module is the canonical home for dev defaults (enforced by Biome noProcessEnv)
+        - "**/env.ts"
+
+  - id: no-http-url
+    languages: [javascript, typescript]
+    patterns:
+      # Match any http:// string literal (both quote styles + template literals)
+      - pattern-regex: 'http://[a-zA-Z]'
+      # Exclude localhost — covered by no-hardcoded-localhost with clearer message
+      - pattern-not-regex: 'http://localhost'
+      - pattern-not-regex: 'http://127\.0\.0\.1'
+      - pattern-not-regex: 'http://0\.0\.0\.0'
+    message: >
+      Unencrypted HTTP URL detected. Use HTTPS for all external connections to
+      prevent man-in-the-middle attacks and credential interception.
+    severity: ERROR
+    paths:
+      exclude:
+        - "**/*.config.ts"
+        - "**/*.config.mjs"
+        - "**/*.config.cjs"
+        - "**/*.spec.ts"
+        - "**/*.test.ts"

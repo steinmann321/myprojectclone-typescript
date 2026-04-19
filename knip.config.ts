@@ -5,6 +5,8 @@ const config: KnipConfig = {
     ".": {
       // eslint.promises.config.mjs is consumed by the CLI via --config, not module-imported
       entry: ["eslint.promises.config.mjs"],
+      // semgrep test fixtures are standalone files exercised by direct CLI invocation
+      ignore: [".semgrep/test-fixtures/**"],
     },
     backend: {
       // entry: src/main.ts auto-detected; spec files are explicit entries
