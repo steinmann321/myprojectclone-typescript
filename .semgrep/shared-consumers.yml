@@ -41,6 +41,8 @@ rules:
           regex: ".*(Response|Dto|Data|Model)$"
     paths:
       include:
+        - /frontend/app/**
+        - /frontend/components/**
         - /frontend/lib/**
         - /frontend/types/**
 

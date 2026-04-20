@@ -24,8 +24,19 @@ rules:
     message: "Exported types in shared/dtos/ must end in Dto, Request, Response, Input, or Payload. Found: $NAME"
     severity: ERROR
     patterns:
-      - pattern: |
-          export type $NAME = $TYPE
+      - pattern-either:
+          - pattern: |
+              export type $NAME = $TYPE
+          - pattern: |
+              export type $NAME<$$$TYPEPARAMS> = $TYPE
+          - pattern: |
+              export interface $NAME {
+                $$$BODY
+              }
+          - pattern: |
+              export interface $NAME<$$$TYPEPARAMS> {
+                $$$BODY
+              }
       - metavariable-regex:
           metavariable: $NAME
           regex: "^(?!.*(Dto|Request|Response|Input|Payload)$).*$"
@@ -39,8 +50,19 @@ rules:
     message: "Exported types in shared/events/ must end in Event or Message. Found: $NAME"
     severity: ERROR
     patterns:
-      - pattern: |
-          export type $NAME = $TYPE
+      - pattern-either:
+          - pattern: |
+              export type $NAME = $TYPE
+          - pattern: |
+              export type $NAME<$$$TYPEPARAMS> = $TYPE
+          - pattern: |
+              export interface $NAME {
+                $$$BODY
+              }
+          - pattern: |
+              export interface $NAME<$$$TYPEPARAMS> {
+                $$$BODY
+              }
       - metavariable-regex:
           metavariable: $NAME
           regex: "^(?!.*(Event|Message)$).*$"
@@ -73,8 +95,19 @@ rules:
     message: "Types ending in Input, Payload, Response, or Result belong in dtos/, not models/. Found: $NAME"
     severity: ERROR
     patterns:
-      - pattern: |
-          export type $NAME = $TYPE
+      - pattern-either:
+          - pattern: |
+              export type $NAME = $TYPE
+          - pattern: |
+              export type $NAME<$$$TYPEPARAMS> = $TYPE
+          - pattern: |
+              export interface $NAME {
+                $$$BODY
+              }
+          - pattern: |
+              export interface $NAME<$$$TYPEPARAMS> {
+                $$$BODY
+              }
       - metavariable-regex:
           metavariable: $NAME
           regex: ".*(Input|Payload|Response|Result)$"
@@ -88,11 +121,102 @@ rules:
     message: "Types starting with 'Api' belong in dtos/, not models/. Found: $NAME"
     severity: ERROR
     patterns:
-      - pattern: |
-          export type $NAME = $TYPE
+      - pattern-either:
+          - pattern: |
+              export type $NAME = $TYPE
+          - pattern: |
+              export type $NAME<$$$TYPEPARAMS> = $TYPE
+          - pattern: |
+              export interface $NAME {
+                $$$BODY
+              }
+          - pattern: |
+              export interface $NAME<$$$TYPEPARAMS> {
+                $$$BODY
+              }
       - metavariable-regex:
           metavariable: $NAME
           regex: "^Api.*"
     paths:
       include:
         - /shared/src/models/**
+
+  # -------------------------------------------------------------------------
+  # Construct bans
+  # -------------------------------------------------------------------------
+
+  # Classes are not allowed in shared/
+  - id: shared-no-class
+    languages: [typescript]
+    message: "Classes are not allowed in shared/. Use Zod schemas and z.infer<> types instead. Found: $NAME"
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          export class $NAME {
+            $$$BODY
+          }
+      - pattern: |
+          export abstract class $NAME {
+            $$$BODY
+          }
+    paths:
+      include:
+        - /shared/src/**
+
+  # TypeScript enums are not allowed in shared/
+  - id: shared-no-enum
+    languages: [typescript]
+    message: "TypeScript enums are not allowed in shared/. Use z.enum([...]) with a Schema suffix instead."
+    severity: ERROR
+    pattern-regex: '\bexport\s+(const\s+)?enum\s+\w+'
+    paths:
+      include:
+        - /shared/src/**
+
+  # Function exports outside utils/ are not allowed
+  - id: shared-non-utils-no-functions
+    languages: [typescript]
+    message: "Function exports belong in shared/utils/ only. Move logic to utils/ or extract a utility. Found: $NAME"
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          export function $NAME($$$PARAMS) {
+            $$$BODY
+          }
+      - pattern: |
+          export async function $NAME($$$PARAMS) {
+            $$$BODY
+          }
+      - pattern: |
+          export const $NAME = ($$$PARAMS) => {
+            $$$BODY
+          }
+      - pattern: |
+          export const $NAME = async ($$$PARAMS) => {
+            $$$BODY
+          }
+      - pattern: |
+          export const $NAME = ($$$PARAMS) => $EXPR
+      - pattern: |
+          export const $NAME = async ($$$PARAMS) => $EXPR
+    paths:
+      include:
+        - /shared/src/constants/**
+        - /shared/src/errors/**
+        - /shared/src/types/**
+        - /shared/src/models/**
+        - /shared/src/dtos/**
+        - /shared/src/events/**
+
+  # index.ts barrel files must only re-export, not declare
+  # pattern-regex used intentionally: AST patterns for export const/type match re-export
+  # statements (export { X } from "...") as false positives in semgrep TypeScript mode.
+  # This regex matches only export-keyword-identifier sequences, which re-exports never produce.
+  - id: shared-index-no-declarations
+    languages: [typescript]
+    message: "index.ts files must only re-export. Move this declaration to a named module file."
+    severity: ERROR
+    pattern-regex: 'export\s+(const|type|interface|function|async\s+function|class|enum)\s+[A-Za-z_]'
+    paths:
+      include:
+        - /shared/src/**/index.ts
