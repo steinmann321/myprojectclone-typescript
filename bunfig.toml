@@ -1,7 +1,2 @@
 [install]
 auto = "auto"
-
-[test]
-include = ["**/*.test.ts", "**/*.spec.ts"]
-exclude = ["node_modules", ".next", "dist", "backend/data"]
-timeout = 10000

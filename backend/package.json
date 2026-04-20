@@ -7,7 +7,7 @@
     "start": "bun run src/main.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
+    "test": "vitest run",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio"
@@ -24,9 +24,13 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.0",
+    "@swc/core": "^1.15.30",
     "@types/bun": "latest",
     "@types/node": "^22.10.5",
+    "@vitest/coverage-istanbul": "^4.1.4",
     "prisma": "^6.0.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "unplugin-swc": "^1.5.9",
+    "vitest": "^4.1.4"
   }
 }

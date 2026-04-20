@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { beforeAll, describe, expect, it } from "bun:test";
 import { Test } from "@nestjs/testing";
+import { beforeAll, describe, expect, it } from "vitest";
 import { SEED_FIXTURE_COUNT } from "../constants/test";
 import { PrismaService } from "../prisma/prisma.service";
 // Import to ensure seed.module.ts is included in LCOV

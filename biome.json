@@ -8,6 +8,7 @@
       "!**/.next",
       "!**/dist",
       "!**/.dist-check",
+      "!**/coverage",
       "!next-env.d.ts"
     ]
   },

@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { beforeAll, describe, expect, it } from "bun:test";
 import { Test } from "@nestjs/testing";
+import { beforeAll, describe, expect, it } from "vitest";
 import { MOCK_USER_COUNT } from "../constants/test";
 import { PrismaService } from "../prisma/prisma.service";
 import { UsersController } from "./users.controller";

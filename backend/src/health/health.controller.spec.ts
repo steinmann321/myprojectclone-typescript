@@ -1,8 +1,8 @@
 import "reflect-metadata";
-import { beforeAll, describe, expect, it } from "bun:test";
 import type { ApiResultPayload } from "@myproject/shared";
 import { HttpException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { beforeAll, describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../constants/http";
 import { PrismaService } from "../prisma/prisma.service";
 import { HealthController } from "./health.controller";

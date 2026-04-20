@@ -38,6 +38,7 @@ rules:
       - pattern-not-inside: it("...", ...)
       - pattern-not-inside: test("...", ...)
       - pattern-not-inside: spyOn(...)
+      - pattern-not-inside: vi.spyOn(...)
       - pattern-not-inside: cn(...)
       - pattern-not-inside: clsx(...)
       - pattern-not-inside: twMerge(...)

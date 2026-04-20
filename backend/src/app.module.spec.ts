@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 // Import to ensure app.module.ts is included in LCOV
 import { AppModule } from "./app.module";
 

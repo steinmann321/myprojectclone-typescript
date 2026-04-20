@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 // Import to ensure prisma.module.ts is included in LCOV
 import { PrismaModule } from "./prisma.module";
 import { PrismaService } from "./prisma.service";

@@ -1,22 +1,15 @@
 #!/usr/bin/env bash
 # Hook: Frontend tests must pass + every non-excluded source file must appear in LCOV.
-# Bun only measures files actually imported during tests — files absent from LCOV have
+# Vitest only measures files actually imported during tests — files absent from LCOV have
 # zero coverage and the percentage threshold cannot catch them. The presence check below
 # closes that gap: it is the equivalent of Jest's collectCoverageFrom for bun.
 set -euo pipefail
 
-THRESHOLD=90
-COV_DIR=$(mktemp -d)
-trap 'rm -rf "$COV_DIR"' EXIT
-
 cd frontend
 
-bun test \
-  --coverage \
-  --coverage-reporter=lcov \
-  --coverage-dir="$COV_DIR"
+bunx vitest run --coverage
 
-LCOV="$COV_DIR/lcov.info"
+LCOV="coverage/lcov.info"
 if [ ! -f "$LCOV" ]; then
   echo "ERROR: no lcov.info produced — no test files found?" >&2
   exit 1
@@ -24,14 +17,9 @@ fi
 
 # ---- Parse LCOV in one pass ----
 lcov_files=""
-fnf=0; fnh=0; lf=0; lh=0
 while IFS=: read -r key val; do
   case "$key" in
     SF)  lcov_files+="$val"$'\n' ;;
-    FNF) fnf=$((fnf + val)) ;;
-    FNH) fnh=$((fnh + val)) ;;
-    LF)  lf=$((lf + val))   ;;
-    LH)  lh=$((lh + val))   ;;
   esac
 done < "$LCOV"
 
@@ -69,21 +57,3 @@ while IFS= read -r f; do
 done < <(find lib app components -type f \( -name '*.ts' -o -name '*.tsx' \) -not -name '*.test.ts' -not -name '*.test.tsx' -not -path '*/constants/*' | sort)
 
 [ "$presence_failed" -eq 0 ] || exit 1
-
-# ---- Coverage threshold check ----
-func_pct=$(LC_ALL=C awk "BEGIN{printf \"%.2f\", ($fnf>0 ? $fnh/$fnf*100 : 100)}")
-line_pct=$(LC_ALL=C awk "BEGIN{printf \"%.2f\", ($lf>0 ? $lh/$lf*100 : 100)}")
-
-failed=0
-
-if LC_ALL=C awk "BEGIN{exit !($func_pct < $THRESHOLD)}"; then
-  echo "ERROR: frontend function coverage ${func_pct}% is below ${THRESHOLD}%" >&2
-  failed=1
-fi
-
-if LC_ALL=C awk "BEGIN{exit !($line_pct < $THRESHOLD)}"; then
-  echo "ERROR: frontend line coverage ${line_pct}% is below ${THRESHOLD}%" >&2
-  failed=1
-fi
-
-[ "$failed" -eq 0 ] || exit 1

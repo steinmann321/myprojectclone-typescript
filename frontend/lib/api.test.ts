@@ -1,4 +1,3 @@
-import { describe, expect, it, spyOn } from "bun:test";
 import type { ApiResultPayload, HealthStatus, User } from "@myproject/shared";
 import {
   IsoTimestampSchema,
@@ -6,6 +5,7 @@ import {
   isHealthOk,
   SemanticVersionSchema,
 } from "@myproject/shared";
+import { describe, expect, it, vi } from "vitest";
 import { getHealth, getUsers } from "./api";
 
 const mockUser: User = {
@@ -31,7 +31,7 @@ const mockHealth: HealthStatus = {
 function makeFetchMock(body: unknown) {
   // type-coverage:ignore-next-line
   const impl = (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch;
-  return spyOn(globalThis, "fetch").mockImplementation(impl);
+  return vi.spyOn(globalThis, "fetch").mockImplementation(impl);
 }
 
 describe("getUsers()", () => {
