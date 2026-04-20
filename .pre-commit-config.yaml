@@ -152,6 +152,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: shared-trivy
+        name: shared — trivy vulnerability scan (HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # ========================================================================
   # PHASE 5: Simple Metrics
   # ========================================================================

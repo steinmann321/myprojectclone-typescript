@@ -97,3 +97,121 @@ rules:
         - "**/*.config.cjs"
         - "**/*.spec.ts"
         - "**/*.test.ts"
+
+  # Frontend-scoped Node built-in bans.
+  # node:net, node:os, node:dgram, and node:worker_threads have no legitimate
+  # use anywhere in a Next.js codebase — not in server components, API routes,
+  # or client components. Backend NestJS code may use node:os / node:worker_threads
+  # legitimately, so these rules are deliberately restricted to frontend/.
+
+  - id: no-net-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('net').$METHOD(...)
+          - pattern: require("net").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'net'
+          - pattern: import { $$$IMPORTS } from "net"
+          - pattern: import { $$$IMPORTS } from 'node:net'
+          - pattern: import { $$$IMPORTS } from "node:net"
+          - pattern: import * as $NS from 'net'
+          - pattern: import * as $NS from "net"
+          - pattern: import * as $NS from 'node:net'
+          - pattern: import * as $NS from "node:net"
+          - pattern: import $DEFAULT from 'net'
+          - pattern: import $DEFAULT from "net"
+          - pattern: import $DEFAULT from 'node:net'
+          - pattern: import $DEFAULT from "node:net"
+          - pattern: import 'net'
+          - pattern: import "net"
+          - pattern: import 'node:net'
+          - pattern: import "node:net"
+    message: "Do not use node:net in frontend code. Raw TCP socket access has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-os-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('os').$METHOD(...)
+          - pattern: require("os").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'os'
+          - pattern: import { $$$IMPORTS } from "os"
+          - pattern: import { $$$IMPORTS } from 'node:os'
+          - pattern: import { $$$IMPORTS } from "node:os"
+          - pattern: import * as $NS from 'os'
+          - pattern: import * as $NS from "os"
+          - pattern: import * as $NS from 'node:os'
+          - pattern: import * as $NS from "node:os"
+          - pattern: import $DEFAULT from 'os'
+          - pattern: import $DEFAULT from "os"
+          - pattern: import $DEFAULT from 'node:os'
+          - pattern: import $DEFAULT from "node:os"
+          - pattern: import 'os'
+          - pattern: import "os"
+          - pattern: import 'node:os'
+          - pattern: import "node:os"
+    message: "Do not use node:os in frontend code. System information extraction is a data-exfiltration risk in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-dgram-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('dgram').$METHOD(...)
+          - pattern: require("dgram").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'dgram'
+          - pattern: import { $$$IMPORTS } from "dgram"
+          - pattern: import { $$$IMPORTS } from 'node:dgram'
+          - pattern: import { $$$IMPORTS } from "node:dgram"
+          - pattern: import * as $NS from 'dgram'
+          - pattern: import * as $NS from "dgram"
+          - pattern: import * as $NS from 'node:dgram'
+          - pattern: import * as $NS from "node:dgram"
+          - pattern: import $DEFAULT from 'dgram'
+          - pattern: import $DEFAULT from "dgram"
+          - pattern: import $DEFAULT from 'node:dgram'
+          - pattern: import $DEFAULT from "node:dgram"
+          - pattern: import 'dgram'
+          - pattern: import "dgram"
+          - pattern: import 'node:dgram'
+          - pattern: import "node:dgram"
+    message: "Do not use node:dgram in frontend code. UDP socket access has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-worker-threads-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('worker_threads').$METHOD(...)
+          - pattern: require("worker_threads").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'worker_threads'
+          - pattern: import { $$$IMPORTS } from "worker_threads"
+          - pattern: import { $$$IMPORTS } from 'node:worker_threads'
+          - pattern: import { $$$IMPORTS } from "node:worker_threads"
+          - pattern: import * as $NS from 'worker_threads'
+          - pattern: import * as $NS from "worker_threads"
+          - pattern: import * as $NS from 'node:worker_threads'
+          - pattern: import * as $NS from "node:worker_threads"
+          - pattern: import $DEFAULT from 'worker_threads'
+          - pattern: import $DEFAULT from "worker_threads"
+          - pattern: import $DEFAULT from 'node:worker_threads'
+          - pattern: import $DEFAULT from "node:worker_threads"
+          - pattern: import 'worker_threads'
+          - pattern: import "worker_threads"
+          - pattern: import 'node:worker_threads'
+          - pattern: import "node:worker_threads"
+    message: "Do not use node:worker_threads in frontend code. Spawning threads has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
