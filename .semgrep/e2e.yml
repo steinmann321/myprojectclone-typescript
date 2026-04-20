@@ -16,7 +16,6 @@ rules:
         # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         - /e2e/constants/**
         - /e2e/playwright.config.ts
-        - /e2e/verify-credentials.cjs
 
   # E2E string constants enforcement
   - id: e2e-enforce-string-constants
@@ -62,7 +61,6 @@ rules:
         # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
         - /e2e/constants/**
         - /e2e/playwright.config.ts
-        - /e2e/verify-credentials.cjs
 
   # Playwright strict rules
   - id: playwright-ban-wait-for-timeout

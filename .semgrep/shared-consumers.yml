@@ -44,7 +44,6 @@ rules:
         - /frontend/app/**
         - /frontend/components/**
         - /frontend/lib/**
-        - /frontend/types/**
 
   # Enforce imports from shared package in backend
   - id: backend-import-dto-from-local
