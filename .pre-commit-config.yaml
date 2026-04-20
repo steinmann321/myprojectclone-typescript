@@ -297,6 +297,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: e2e-depcruise
+        name: e2e — architecture validation
+        entry: ./.hooks/depcruise_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # ========================================================================
   # PHASE 9: Duplication
   # ========================================================================
@@ -320,6 +327,13 @@ repos:
       - id: frontend-tests
         name: frontend — vitest with coverage
         entry: ./.hooks/test_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-tests
+        name: shared — vitest with coverage (utils, 90%)
+        entry: ./.hooks/test_shared.sh
         language: system
         pass_filenames: false
         always_run: true

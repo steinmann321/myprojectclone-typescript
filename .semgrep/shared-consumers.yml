@@ -51,13 +51,11 @@ rules:
     message: "Import DTOs from '@myproject/shared', not from local './dto' directory."
     severity: ERROR
     patterns:
-      - pattern-either:
-          - pattern: |
-              import { $$$IMPORTS } from './dto/$FILE'
-          - pattern: |
-              import { $$$IMPORTS } from '../dto/$FILE'
-          - pattern: |
-              import { $$$IMPORTS } from '../../dto/$FILE'
+      - pattern: |
+          import { $$$IMPORTS } from '$PATH'
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '^(\.\.?/)+dto/'
     paths:
       include:
         - /backend/src/**

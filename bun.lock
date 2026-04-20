@@ -77,7 +77,9 @@
         "zod": "^3.24.0",
       },
       "devDependencies": {
+        "@vitest/coverage-istanbul": "^4.1.4",
         "typescript": "^5.7.0",
+        "vitest": "^4.1.4",
       },
     },
   },
