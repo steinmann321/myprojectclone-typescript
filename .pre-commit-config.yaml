@@ -50,6 +50,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-no-todos
+        name: all — ban TODO/FIXME/HACK/XXX markers
+        entry: ./.hooks/check_no_todos.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: no-commit-to-branch
         name: all — block direct commits to main
         entry: ./.hooks/no_commit_to_branch.sh
