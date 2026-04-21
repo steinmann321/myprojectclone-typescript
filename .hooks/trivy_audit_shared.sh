@@ -8,5 +8,5 @@ if ! command -v trivy &> /dev/null; then
   exit 1
 fi
 
-# Scan for HIGH and CRITICAL vulnerabilities in dependencies
-trivy fs --severity HIGH,CRITICAL --scanners vuln --exit-code 1 ./
+# Scan for MEDIUM, HIGH, and CRITICAL vulnerabilities in dependencies
+trivy fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./

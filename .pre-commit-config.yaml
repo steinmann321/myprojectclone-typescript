@@ -153,28 +153,28 @@ repos:
         always_run: true
 
       - id: backend-trivy
-        name: backend — trivy vulnerability scan (HIGH + CRITICAL)
+        name: backend — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
         entry: ./.hooks/trivy_audit_backend.sh
         language: system
         pass_filenames: false
         always_run: true
 
       - id: frontend-trivy
-        name: frontend — trivy vulnerability scan (HIGH + CRITICAL)
+        name: frontend — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
         entry: ./.hooks/trivy_audit_frontend.sh
         language: system
         pass_filenames: false
         always_run: true
 
       - id: e2e-trivy
-        name: e2e — trivy vulnerability scan (HIGH + CRITICAL)
+        name: e2e — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
         entry: ./.hooks/trivy_audit_e2e.sh
         language: system
         pass_filenames: false
         always_run: true
 
       - id: shared-trivy
-        name: shared — trivy vulnerability scan (HIGH + CRITICAL)
+        name: shared — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
         entry: ./.hooks/trivy_audit_shared.sh
         language: system
         pass_filenames: false
