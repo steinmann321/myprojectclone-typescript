@@ -96,6 +96,20 @@ repos:
   # ========================================================================
   # PHASE 4: Dependency Audits
   # ========================================================================
+      - id: check-lockfile
+        name: all — lockfile integrity (bun.lock vs package.json)
+        entry: ./.hooks/check_lockfile.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: license-check
+        name: all — license compliance (copyleft detection)
+        entry: ./.hooks/license_check.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: backend-npm-audit
         name: backend — npm dependency vulnerability scan
         entry: ./.hooks/npm_audit_backend.sh
