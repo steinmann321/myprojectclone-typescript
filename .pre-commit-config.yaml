@@ -64,6 +64,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: check-env-exhaustiveness
+        name: all — env.ts ↔ .env.example exhaustiveness
+        entry: ./.hooks/check_env_exhaustiveness.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # ========================================================================
   # PHASE 2: Formatting + Linting (Biome handles both in one pass)
   # ========================================================================
