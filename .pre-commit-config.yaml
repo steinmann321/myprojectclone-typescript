@@ -343,7 +343,24 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 10: Test Coverage
+  # PHASE 10: Build Validation
+  # ========================================================================
+      - id: backend-build
+        name: backend — tsc build check
+        entry: ./.hooks/build_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-build
+        name: frontend — next build check
+        entry: ./.hooks/build_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 11: Test Coverage
   # ========================================================================
       - id: backend-tests
         name: backend — vitest with coverage
@@ -362,23 +379,6 @@ repos:
       - id: shared-tests
         name: shared — vitest with coverage (utils, 90%)
         entry: ./.hooks/test_shared.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-  # ========================================================================
-  # PHASE 11: Build Validation
-  # ========================================================================
-      - id: backend-build
-        name: backend — tsc build check
-        entry: ./.hooks/build_backend.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: frontend-build
-        name: frontend — next build check
-        entry: ./.hooks/build_frontend.sh
         language: system
         pass_filenames: false
         always_run: true

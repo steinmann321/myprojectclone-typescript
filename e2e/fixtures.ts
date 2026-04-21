@@ -1,4 +1,5 @@
-import { test as base } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect } from "@playwright/test";
 
 export const test = base.extend({
   page: async ({ page, baseURL }, use) => {
@@ -7,7 +8,9 @@ export const test = base.extend({
     }
     await page.goto(baseURL);
     await use(page);
+    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResults.violations).toEqual([]);
   },
 });
 
-export { expect } from "@playwright/test";
+export { expect };
