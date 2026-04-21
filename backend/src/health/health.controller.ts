@@ -5,7 +5,7 @@ import { HTTP_STATUS } from "../constants/http";
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata
 import { HealthService } from "./health.service";
 
-@Controller()
+@Controller("v1")
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 

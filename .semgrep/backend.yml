@@ -61,6 +61,51 @@ rules:
           - /backend/prisma/migrations/**
           - /backend/src/main.ts
 
+  # --- HTTP conventions ---
+
+  - id: backend-post-requires-http-code
+    languages: [typescript]
+    message: >
+      @Post() handlers default to HTTP 200. Creation endpoints must return 201.
+      Add @HttpCode(HTTP_STATUS.CREATED) above the @Post() decorator.
+    severity: ERROR
+    patterns:
+      - pattern: |
+          @Post(...)
+          $METHOD(...): $RETURN { ... }
+      - pattern-not: |
+          @HttpCode(...)
+          @Post(...)
+          $METHOD(...): $RETURN { ... }
+      - pattern-not: |
+          @Post(...)
+          @HttpCode(...)
+          $METHOD(...): $RETURN { ... }
+    paths:
+      include:
+        - /backend/src/**
+
+  - id: backend-controller-requires-version
+    languages: [typescript]
+    message: >
+      @Controller() must include a version prefix, e.g. @Controller("v1") or @Controller("v1/resource").
+      Unversioned routes cannot be evolved without breaking clients.
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          @Controller()
+          class $CLASS { ... }
+      - patterns:
+          - pattern: |
+              @Controller("$PATH")
+              class $CLASS { ... }
+          - metavariable-regex:
+              metavariable: $PATH
+              regex: '^(?!v\d)'
+    paths:
+      include:
+        - /backend/src/**
+
   # --- SQL injection ---
 
   - id: backend-prisma-raw-unsafe

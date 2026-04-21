@@ -2,6 +2,7 @@
 
 export type { HealthStatusValue } from "./constants/health";
 export { HEALTH_ROUTE, HEALTH_STATUS_OK, HEALTH_STATUSES } from "./constants/health";
+export { USERS_ROUTE } from "./constants/users";
 // dtos
 export type { HealthCheckResponseDto } from "./dtos/health";
 export type { ApiResponse, ApiResultPayload, CreateUserInput } from "./dtos/user";

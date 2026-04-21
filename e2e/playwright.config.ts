@@ -26,7 +26,7 @@ export default defineConfig({
     {
       // Backend — NestJS on :3501
       command: "bun run --cwd ../backend start",
-      url: "http://localhost:3501/api/health",
+      url: "http://localhost:3501/api/v1/health",
       reuseExistingServer: !process.env.CI,
       timeout: SERVER_START_TIMEOUT_MS,
     },

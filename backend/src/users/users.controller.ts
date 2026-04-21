@@ -3,7 +3,7 @@ import { Controller, Get } from "@nestjs/common";
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata
 import { UsersService } from "./users.service";
 
-@Controller()
+@Controller("v1")
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
