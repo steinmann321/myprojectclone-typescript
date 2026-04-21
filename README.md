@@ -27,7 +27,7 @@ Every `git commit` runs a 10-phase pipeline (`fail_fast: true`). Fix the code, n
 | 6 | Type safety | 100% type coverage |
 | 7 | Module architecture | no circular deps, layer rules, 0% duplication |
 | 8 | Build | must compile |
-| 9 | Tests | file presence in LCOV, ≥ 90% (shared utils) |
+| 9 | Tests | ≥ 90% lines, functions, branches (vitest + Istanbul) |
 | 10 | E2E | all tests pass |
 
 ---
@@ -160,7 +160,7 @@ Production build must succeed cleanly for both packages. Running build before te
 
 ### Phase 9 — Tests
 
-Every non-excluded source file must appear in `lcov.info` **and** reach ≥ 90% function and line coverage. `shared-tests` gates `shared/utils` at 90% lines, functions, and branches.
+vitest runs with Istanbul coverage. `coverage.include` in each `vitest.config.ts` instruments every source file unconditionally, so untested files appear at 0% and are caught by the 90% threshold on lines, functions, and branches.
 
 | Hook ID | Implementation |
 |---------|---------------|
@@ -197,7 +197,6 @@ bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint is
 |---------|-----|
 | `biome-ignore lint:` (blanket) | Use `// biome-ignore lint/category/rule: reason` |
 | `@ts-ignore` / `@ts-expect-error` found | Fix the type error directly; no TypeScript suppression directives are permitted |
-| File not in LCOV | Add a test that imports the file |
 | Coverage below 90% | Add tests until function and line coverage reach ≥ 90% |
 | Knip unused export | Remove it or add it to the public API surface |
 | jscpd duplication | Extract into a shared utility |
