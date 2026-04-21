@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Hook: Backend tests must pass + every non-excluded source file must appear in LCOV.
-# Vitest only measures files actually imported during tests — files absent from LCOV have
-# zero coverage and the percentage threshold cannot catch them. The presence check below
-# closes that gap: it is the equivalent of Jest's collectCoverageFrom for bun.
+# vitest.config.ts sets coverage.include, so Istanbul instruments every source file and
+# reports it at 0% even when it is never imported — the 90% threshold would catch it.
+# The presence check below adds a second layer: it names the exact file missing from
+# coverage and tells the developer what to do, rather than emitting a generic threshold failure.
 set -euo pipefail
 
 cd backend
-bunx prisma generate
 
+# prisma generate already ran in Phase 8 (build_backend.sh).
+# With fail_fast:true, Phase 9 only runs if Phase 8 succeeded,
+# so the generated client is already on disk — no need to regenerate.
 DATABASE_URL="file:./data/test.db" bunx vitest run --coverage
 
 LCOV="coverage/lcov.info"

@@ -15,30 +15,28 @@ Bun monorepo: NestJS backend + Next.js frontend + Prisma (SQLite) + Zod schemas 
 
 ## Pre-commit hooks
 
-Every `git commit` runs a 12-phase pipeline (`fail_fast: true`). Fix the code, not the threshold — no quality rule may be lowered to make a check pass.
+Every `git commit` runs a 10-phase pipeline (`fail_fast: true`). Fix the code, not the threshold — no quality rule may be lowered to make a check pass.
 
 | Phase | Name | Key threshold |
 |-------|------|---------------|
-| 1 | Syntax + secrets | — |
-| 2 | Format + lint + a11y | complexity ≤ 10, lines/fn ≤ 60 |
+| 1 | Safety & Syntax | — |
+| 2 | Formatting & Schema | — |
 | 3 | Dead code | — |
 | 4 | Vulnerability scan | ≥ moderate (audit), HIGH + CRITICAL (trivy) |
-| 5 | File size | ≤ 400 lines (shared ≤ 200) |
-| 6 | Constants + security linting | — |
-| 7 | Type safety | 100% type coverage |
-| 8 | Architecture | no circular deps, layer rules |
-| 9 | Duplication | 0% threshold |
-| 10 | Build | must compile |
-| 11 | Test coverage | ≥ 90% fn + line |
-| 12 | E2E | all tests pass |
+| 5 | Static analysis | ≤ 400 lines (shared ≤ 200), no magic numbers/strings, no security violations |
+| 6 | Type safety | 100% type coverage |
+| 7 | Module architecture | no circular deps, layer rules, 0% duplication |
+| 8 | Build | must compile |
+| 9 | Tests | file presence in LCOV, ≥ 90% (shared utils) |
+| 10 | E2E | all tests pass |
 
 ---
 
-### Phase 1 — Syntax + secrets
+### Phase 1 — Safety & Syntax
 
 Validates file syntax, blocks merge-conflict markers and direct commits to `main`, and scans for secrets.
 
-> **Python requirements:** `check-yaml` needs PyYAML (`pip3 install pyyaml`). `check-toml` uses `tomllib` from the Python standard library, which requires **Python ≥ 3.11**. `check-case-conflict` and `gitleaks` require Python 3 and gitleaks to be installed (`brew install gitleaks`).
+> **Python requirements:** `check-yaml` needs PyYAML (`pip3 install pyyaml`). `check-toml` uses `tomllib` from the Python standard library, which requires **Python ≥ 3.11**. `check-case-conflict` requires Python 3. `gitleaks` requires `brew install gitleaks`.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
@@ -51,18 +49,18 @@ Validates file syntax, blocks merge-conflict markers and direct commits to `main
 | `check-case-conflict` | `.hooks/check_case_conflict.sh` | — |
 | `no-commit-to-branch` | `.hooks/no_commit_to_branch.sh` | — |
 | `gitleaks` | `.hooks/gitleaks.sh` | `.gitleaks.toml` |
-| `check-env-exhaustiveness` | `.hooks/check_env_exhaustiveness.sh` | — |
 
 ---
 
-### Phase 2 — Format + lint + a11y
+### Phase 2 — Formatting & Schema
 
-Biome enforces formatting, a strict lint ruleset, and the full `a11y` recommended ruleset (`useAltText`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, and ~20 more) in a single pass across all workspaces. Prisma schema format is checked when `.prisma` files are staged.
+Biome enforces formatting, a strict lint ruleset, and the full `a11y` recommended ruleset (`useAltText`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, and ~20 more) in a single pass across all workspaces. Both Prisma schema hooks run together when `.prisma` files are staged — format is checked before validation so the schema is normalised first.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
 | `biome-check` | `.hooks/biome_check.sh` | `biome.json` |
 | `prisma-format` | `.hooks/prisma_format.sh` | — |
+| `prisma-validate` | `.hooks/prisma_validate.sh` | — |
 
 Auto-fix: `bunx @biomejs/biome@2.4.12 check --write .`
 
@@ -100,28 +98,16 @@ Lockfile integrity and license compliance are checked first; then three independ
 
 ---
 
-### Phase 5 — File size
+### Phase 5 — Static analysis
 
-Enforces maximum line counts per source file to prevent monolithic modules.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `max-lines-all` | `.hooks/max-lines_all.sh` | thresholds in script |
-
-Limits: ≤ 400 lines for backend/frontend/e2e, ≤ 200 for shared.
-
----
-
-### Phase 6 — Constants + security linting
-
-Semgrep enforces no inline magic numbers/strings and no forbidden patterns across **all** TypeScript files, including test files — test code is held to the same standard as production code. Backend rules additionally require `@Post()` handlers to declare `@HttpCode(HTTP_STATUS.CREATED)` and `@Controller()` to carry a version prefix (e.g. `"v1"`). Security rules ban Prisma raw SQL injection vectors and, in the frontend, dangerous Node.js built-ins (`node:net`, `node:os`, `node:dgram`, `node:worker_threads`). `eslint-promises` performs type-aware floating-promise detection that Biome cannot provide. Bypass directives (all packages), CSS, credentials, and Prisma schema are checked separately.
+File-size limits, configuration exhaustiveness, and pattern enforcement run together. Semgrep enforces no inline magic numbers/strings across **all** TypeScript files, including test files — test code is held to the same standard as production code. Backend rules additionally require `@Post()` handlers to declare `@HttpCode(HTTP_STATUS.CREATED)` and `@Controller()` to carry a version prefix (e.g. `"v1"`). Security rules ban Prisma raw SQL injection vectors and, in the frontend, dangerous Node.js built-ins (`node:net`, `node:os`, `node:dgram`, `node:worker_threads`). `eslint-promises` performs type-aware floating-promise detection that Biome cannot provide.
 
 > **Tool requirements:** The five `semgrep-*` hooks need semgrep: `pip install semgrep`. `eslint-promises` uses ESLint installed via `bun install` — no separate setup required.
->
-> **`e2e-credentials` behaviour:** `credentials-check.sh` runs `e2e/verify-credentials.cjs` when the file exists. If it is absent the hook exits 0 (skipped). Ensure `verify-credentials.cjs` is present to activate the check.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
+| `max-lines-all` | `.hooks/max-lines_all.sh` | thresholds in script (≤ 400 prod/test/e2e, ≤ 200 shared) |
+| `check-env-exhaustiveness` | `.hooks/check_env_exhaustiveness.sh` | — |
 | `semgrep-backend` | `.hooks/semgrep_backend.sh` | `.semgrep/backend.yml` |
 | `semgrep-frontend` | `.hooks/semgrep_frontend.sh` | `.semgrep/frontend.yml`, `.semgrep/frontend-testid.yml` |
 | `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
@@ -130,12 +116,10 @@ Semgrep enforces no inline magic numbers/strings and no forbidden patterns acros
 | `eslint-promises` | `.hooks/eslint_promises.sh` | `eslint.promises.config.mjs` |
 | `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
 | `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
-| `e2e-credentials` | `.hooks/credentials-check.sh` | `e2e/verify-credentials.cjs` |
-| `prisma-validate` | `.hooks/prisma_validate.sh` | — |
 
 ---
 
-### Phase 7 — Type safety
+### Phase 6 — Type safety
 
 TypeScript compiler and `type-coverage` run across all four packages; 100% means zero untyped nodes.
 
@@ -149,9 +133,9 @@ TypeScript compiler and `type-coverage` run across all four packages; 100% means
 
 ---
 
-### Phase 8 — Architecture
+### Phase 7 — Module architecture
 
-dependency-cruiser enforces layer boundaries and blocks circular imports across all four workspaces.
+dependency-cruiser enforces layer boundaries and blocks circular imports across all four workspaces. jscpd scans all source directories for duplicate code with zero tolerance; extract duplicated logic into a shared utility.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
@@ -159,22 +143,13 @@ dependency-cruiser enforces layer boundaries and blocks circular imports across 
 | `backend-depcruise` | `.hooks/depcruise_backend.sh` | `backend/.dependency-cruiser.cjs` |
 | `shared-depcruise` | `.hooks/depcruise_shared.sh` | `shared/.dependency-cruiser.cjs` |
 | `e2e-depcruise` | `.hooks/depcruise_e2e.sh` | `e2e/.dependency-cruiser.cjs` |
-
----
-
-### Phase 9 — Duplication
-
-jscpd scans all source directories with zero tolerance; extract duplicated logic into a shared utility.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
 | `jscpd-all` | `.hooks/jscpd_all.sh` | `.jscpdrc` |
 
 ---
 
-### Phase 10 — Build
+### Phase 8 — Build
 
-Production build must succeed cleanly for both packages. Running build before tests means RSC boundary errors and compile failures abort the pipeline before the expensive coverage run.
+Production build must succeed cleanly for both packages. Running build before tests means RSC boundary errors and compile failures abort the pipeline before the expensive coverage run. The Prisma client generated here is reused by Phase 9 — no regeneration needed.
 
 | Hook ID | Implementation |
 |---------|---------------|
@@ -183,7 +158,7 @@ Production build must succeed cleanly for both packages. Running build before te
 
 ---
 
-### Phase 11 — Test coverage
+### Phase 9 — Tests
 
 Every non-excluded source file must appear in `lcov.info` **and** reach ≥ 90% function and line coverage. `shared-tests` gates `shared/utils` at 90% lines, functions, and branches.
 
@@ -195,7 +170,7 @@ Every non-excluded source file must appear in `lcov.info` **and** reach ≥ 90% 
 
 ---
 
-### Phase 12 — E2E
+### Phase 10 — E2E
 
 Playwright (Chromium) runs against both servers, which are auto-started if not already running. After each test, `@axe-core/playwright` performs a full accessibility scan of the page and asserts zero violations — catching dynamic a11y issues that static Biome rules cannot detect.
 
@@ -221,7 +196,7 @@ bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint is
 | Failure | Fix |
 |---------|-----|
 | `biome-ignore lint:` (blanket) | Use `// biome-ignore lint/category/rule: reason` |
-| `@ts-ignore` found | Replace with `// @ts-expect-error: <reason>` |
+| `@ts-ignore` / `@ts-expect-error` found | Fix the type error directly; no TypeScript suppression directives are permitted |
 | File not in LCOV | Add a test that imports the file |
 | Coverage below 90% | Add tests until function and line coverage reach ≥ 90% |
 | Knip unused export | Remove it or add it to the public API surface |

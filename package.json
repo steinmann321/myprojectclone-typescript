@@ -14,7 +14,7 @@
     "build": "bun run build:shared && bun run build:frontend",
     "build:shared": "bun run --cwd shared tsc --noEmit",
     "build:frontend": "bun run --cwd frontend next build",
-    "test": "bun test",
+    "test": "bun run --cwd backend test && bun run --cwd frontend test && bun run --cwd shared test",
     "test:e2e": "bun run --cwd e2e test",
     "db:generate": "bun run --cwd backend prisma generate",
     "db:push": "bun run --cwd backend prisma db push",

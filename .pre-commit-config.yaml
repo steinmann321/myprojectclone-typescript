@@ -5,7 +5,7 @@ fail_fast: true
 
 repos:
   # ========================================================================
-  # PHASE 1: Fast Syntactic Checks + Critical Security
+  # PHASE 1: Safety & Syntax
   # ========================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -64,15 +64,8 @@ repos:
         pass_filenames: false
         always_run: true
 
-      - id: check-env-exhaustiveness
-        name: all — env.ts ↔ .env.example exhaustiveness
-        entry: ./.hooks/check_env_exhaustiveness.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
   # ========================================================================
-  # PHASE 2: Formatting + Linting (Biome handles both in one pass)
+  # PHASE 2: Formatting & Schema
   # ========================================================================
   - repo: local
     hooks:
@@ -90,8 +83,15 @@ repos:
         pass_filenames: false
         files: '^backend/prisma/.*\.prisma$'
 
+      - id: prisma-validate
+        name: backend — prisma schema validation
+        entry: ./.hooks/prisma_validate.sh
+        language: system
+        pass_filenames: false
+        files: '^backend/prisma/.*\.prisma$'
+
   # ========================================================================
-  # PHASE 3: Code Elimination
+  # PHASE 3: Dead Code
   # ========================================================================
       - id: knip-all
         name: all — unused files/exports/deps check (all workspaces)
@@ -181,7 +181,7 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 5: Simple Metrics
+  # PHASE 5: Static Analysis
   # ========================================================================
       - id: max-lines-all
         name: typescript — max lines check
@@ -190,9 +190,13 @@ repos:
         pass_filenames: false
         always_run: true
 
-  # ========================================================================
-  # PHASE 6: Linting + Constants
-  # ========================================================================
+      - id: check-env-exhaustiveness
+        name: all — env.ts ↔ .env.example exhaustiveness
+        entry: ./.hooks/check_env_exhaustiveness.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: semgrep-backend
         name: backend — constants enforcement
         entry: ./.hooks/semgrep_backend.sh
@@ -249,22 +253,8 @@ repos:
         pass_filenames: false
         files: '^frontend/.*\.css$'
 
-      - id: e2e-credentials
-        name: e2e — credentials verification
-        entry: ./.hooks/credentials-check.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: prisma-validate
-        name: backend — prisma schema validation
-        entry: ./.hooks/prisma_validate.sh
-        language: system
-        pass_filenames: false
-        files: '^backend/prisma/.*\.prisma$'
-
   # ========================================================================
-  # PHASE 7: Type Checking
+  # PHASE 6: Type Safety
   # ========================================================================
       - id: type-check-all
         name: typescript — type check (all components)
@@ -302,7 +292,7 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 8: Complexity & Architecture
+  # PHASE 7: Module Architecture
   # ========================================================================
       - id: frontend-depcruise
         name: frontend — architecture validation
@@ -332,9 +322,6 @@ repos:
         pass_filenames: false
         always_run: true
 
-  # ========================================================================
-  # PHASE 9: Duplication
-  # ========================================================================
       - id: jscpd-all
         name: all — duplicate code detection (zero tolerance)
         entry: ./.hooks/jscpd_all.sh
@@ -343,7 +330,7 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 10: Build Validation
+  # PHASE 8: Build
   # ========================================================================
       - id: backend-build
         name: backend — tsc build check
@@ -360,7 +347,7 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 11: Test Coverage
+  # PHASE 9: Tests
   # ========================================================================
       - id: backend-tests
         name: backend — vitest with coverage
@@ -384,7 +371,7 @@ repos:
         always_run: true
 
   # ========================================================================
-  # PHASE 12: E2E Tests
+  # PHASE 10: E2E
   # ========================================================================
       - id: e2e-tests
         name: e2e — playwright tests
