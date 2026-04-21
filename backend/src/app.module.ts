@@ -7,7 +7,12 @@ import { UsersModule } from "./users/users.module";
 
 @Module({
   imports: [
-    TsRestModule.register({ isGlobal: true }),
+    TsRestModule.register({
+      isGlobal: true,
+      validateRequestBody: true,
+      validateRequestQuery: true,
+      validateResponses: true,
+    }),
     PrismaModule,
     SeedModule,
     HealthModule,

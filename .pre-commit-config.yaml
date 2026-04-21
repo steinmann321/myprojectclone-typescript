@@ -90,6 +90,13 @@ repos:
         pass_filenames: false
         files: '^backend/prisma/.*\.prisma$'
 
+      - id: prisma-migrate-drift
+        name: backend — prisma schema ↔ migrations drift check
+        entry: ./.hooks/prisma_migrate_drift.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
   # ========================================================================
   # PHASE 3: Dead Code
   # ========================================================================

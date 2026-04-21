@@ -15,7 +15,16 @@ export async function createNestTestApp(
   prismaValue: unknown
 ): Promise<NestFastifyApplication> {
   const module = await Test.createTestingModule({
-    imports: [TsRestModule.register({ isGlobal: true }), PrismaModule, featureModule],
+    imports: [
+      TsRestModule.register({
+        isGlobal: true,
+        validateRequestBody: true,
+        validateRequestQuery: true,
+        validateResponses: true,
+      }),
+      PrismaModule,
+      featureModule,
+    ],
   })
     .overrideProvider(PrismaService)
     .useValue(prismaValue)

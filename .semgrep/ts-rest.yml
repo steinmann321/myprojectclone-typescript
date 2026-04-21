@@ -83,3 +83,54 @@ rules:
     paths:
       include:
         - /frontend/lib/api-client.ts
+
+  # -------------------------------------------------------------------------
+  # Rule 6: Require validateRequestBody: true in TsRestModule.register
+  # Must be explicit — do not rely on the default value being true.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateRequestBody
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateRequestBody: true explicitly.
+      Do not rely on the default — make the validation intent clear.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateRequestBody: true, ...})"
+    paths:
+      include:
+        - /backend/src/
+
+  # -------------------------------------------------------------------------
+  # Rule 7: Require validateRequestQuery: true in TsRestModule.register
+  # Must be explicit — do not rely on the default value being true.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateRequestQuery
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateRequestQuery: true explicitly.
+      Do not rely on the default — make the validation intent clear.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateRequestQuery: true, ...})"
+    paths:
+      include:
+        - /backend/src/
+
+  # -------------------------------------------------------------------------
+  # Rule 8: Require validateResponses: true in TsRestModule.register
+  # The default is FALSE — this is an active security gap that must be closed.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateResponses
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateResponses: true.
+      The default is false — without this the backend never verifies its own response shape.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateResponses: true, ...})"
+    paths:
+      include:
+        - /backend/src/
