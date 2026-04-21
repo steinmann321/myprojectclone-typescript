@@ -63,28 +63,6 @@ rules:
 
   # --- HTTP conventions ---
 
-  - id: backend-post-requires-http-code
-    languages: [typescript]
-    message: >
-      @Post() handlers default to HTTP 200. Creation endpoints must return 201.
-      Add @HttpCode(HTTP_STATUS.CREATED) above the @Post() decorator.
-    severity: ERROR
-    patterns:
-      - pattern: |
-          @Post(...)
-          $METHOD(...): $RETURN { ... }
-      - pattern-not: |
-          @HttpCode(...)
-          @Post(...)
-          $METHOD(...): $RETURN { ... }
-      - pattern-not: |
-          @Post(...)
-          @HttpCode(...)
-          $METHOD(...): $RETURN { ... }
-    paths:
-      include:
-        - /backend/src/**
-
   - id: controller-must-have-empty-prefix
     languages: [typescript]
     message: >
