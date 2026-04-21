@@ -1,0 +1,39 @@
+rules:
+  # Cross-package boundary enforcement.
+  #
+  # dep-cruiser runs per-package and cannot detect backend ↔ frontend imports
+  # that cross workspace boundaries via relative paths (e.g. ../../frontend/lib/).
+  # Named workspace imports (e.g. import from 'frontend') are blocked at the
+  # TypeScript level because frontend is not declared as a dependency of backend.
+  # Relative path imports are the residual risk — this semgrep rule closes it.
+  #
+  # The rules are pattern-based and require zero maintenance as the codebase grows.
+
+  - id: no-backend-to-frontend
+    languages: [typescript]
+    # Matches: import ... from "../../frontend/..." or '../../frontend/...'
+    # The regex ["''][^"'']* matches the opening quote followed by any path chars
+    # that are not a quote (= the import path content), then requires frontend/.
+    pattern-regex: 'from\s+["''][^"'']*frontend/'
+    message: >
+      Backend code must not import from the frontend package via relative paths.
+      Backend and frontend are separate packages that communicate via HTTP API only.
+      Use shared/ for types that must cross the boundary.
+    severity: ERROR
+    paths:
+      include:
+        - /backend/src/**
+
+  - id: no-frontend-to-backend
+    languages: [typescript]
+    pattern-regex: 'from\s+["''][^"'']*backend/'
+    message: >
+      Frontend code must not import from the backend package via relative paths.
+      Backend and frontend are separate packages that communicate via HTTP API only.
+      Use shared/ for types that must cross the boundary.
+    severity: ERROR
+    paths:
+      include:
+        - /frontend/app/**
+        - /frontend/components/**
+        - /frontend/lib/**

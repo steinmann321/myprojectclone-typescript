@@ -102,7 +102,7 @@ Lockfile integrity and license compliance are checked first; then three independ
 
 File-size limits, configuration exhaustiveness, and pattern enforcement run together. Semgrep enforces no inline magic numbers/strings across **all** TypeScript files, including test files — test code is held to the same standard as production code. Backend rules additionally require `@Post()` handlers to declare `@HttpCode(HTTP_STATUS.CREATED)` and `@Controller()` to carry a version prefix (e.g. `"v1"`). Security rules ban Prisma raw SQL injection vectors and, in the frontend, dangerous Node.js built-ins (`node:net`, `node:os`, `node:dgram`, `node:worker_threads`). `eslint-promises` performs type-aware floating-promise detection that Biome cannot provide.
 
-> **Tool requirements:** The five `semgrep-*` hooks need semgrep: `pip install semgrep`. `eslint-promises` uses ESLint installed via `bun install` — no separate setup required.
+> **Tool requirements:** The six `semgrep-*` hooks need semgrep: `pip install semgrep`. `eslint-promises` uses ESLint installed via `bun install` — no separate setup required.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|
@@ -113,6 +113,7 @@ File-size limits, configuration exhaustiveness, and pattern enforcement run toge
 | `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
 | `semgrep-shared-arch` | `.hooks/semgrep_shared-arch.sh` | `.semgrep/shared-structure.yml`, `.semgrep/shared-consumers.yml` |
 | `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
+| `semgrep-arch` | `.hooks/semgrep_arch.sh` | `.semgrep/arch.yml` |
 | `eslint-promises` | `.hooks/eslint_promises.sh` | `eslint.promises.config.mjs` |
 | `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
 | `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
@@ -135,7 +136,7 @@ TypeScript compiler and `type-coverage` run across all four packages; 100% means
 
 ### Phase 7 — Module architecture
 
-dependency-cruiser enforces layer boundaries and blocks circular imports across all four workspaces. jscpd scans all source directories for duplicate code with zero tolerance; extract duplicated logic into a shared utility.
+dependency-cruiser enforces layer boundaries and blocks circular imports across all four workspaces. The backend config uses dep-cruiser's group-capture feature (`$1`) to enforce NestJS feature module encapsulation without enumerating feature names: any cross-feature import must go through the target feature's `index.ts` barrel — internal files are unreachable from outside the feature. This rule and the generic `prisma-no-feature-imports` rule apply automatically to every feature module added in the future. jscpd scans all source directories for duplicate code with zero tolerance; extract duplicated logic into a shared utility.
 
 | Hook ID | Implementation | Config |
 |---------|---------------|--------|

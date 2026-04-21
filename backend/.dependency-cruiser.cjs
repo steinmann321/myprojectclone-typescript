@@ -38,9 +38,39 @@ module.exports = {
     {
       name: "prisma-no-feature-imports",
       severity: "error",
-      comment: "Prisma service is infrastructure; must not import feature modules.",
+      comment:
+        "Prisma service is infrastructure; must not import any feature module. " +
+        "Generic pattern — automatically enforced for all future feature modules without enumeration.",
       from: { path: "^src/prisma/" },
-      to: { path: "^src/(health|users|seed)/" },
+      // Match any subdirectory under src/ except prisma/ and constants/.
+      // Root-level files (env.ts, main.ts, app.module.ts) have no trailing slash
+      // so they are unaffected and may be imported freely.
+      to: { path: "^src/(?!(prisma|constants)/)[^/]+/" },
+    },
+    {
+      name: "no-cross-feature-internals",
+      severity: "error",
+      comment:
+        "NestJS feature module encapsulation: cross-feature access must go through a " +
+        "feature's public barrel (index.ts only). Uses dep-cruiser group capture ($1) so " +
+        "the rule applies to every feature module automatically — no enumeration required.",
+      from: {
+        // Capture the feature folder name in $1 (e.g. 'users', 'health').
+        // Infrastructure folders (prisma, constants) are excluded: they may be
+        // imported by anyone and are not subject to barrel-only access.
+        path: "^src/([^/]+)/",
+        pathNot: "^src/(prisma|constants)/",
+      },
+      to: {
+        // Target: any internal file of any non-infrastructure feature folder.
+        // Root-level files (env.ts, main.ts) are excluded because [^/]+/ requires
+        // a directory segment — they resolve as src/<file>.ts with no trailing slash.
+        path: "^src/(?!(prisma|constants)/)[^/]+/.+",
+        pathNot: [
+          "^src/$1/", // same feature — always ok
+          "/index\\.ts$", // public barrel of any feature — the only legal cross-feature entry point
+        ],
+      },
     },
   ],
   options: {

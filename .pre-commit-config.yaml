@@ -232,6 +232,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: semgrep-arch
+        name: all — cross-package boundary (backend ↔ frontend relative imports)
+        entry: ./.hooks/semgrep_arch.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: eslint-promises
         name: typescript — floating promise detection (no-floating-promises, no-misused-promises)
         entry: ./.hooks/eslint_promises.sh
