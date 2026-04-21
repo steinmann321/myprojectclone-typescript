@@ -85,23 +85,17 @@ rules:
       include:
         - /backend/src/**
 
-  - id: backend-controller-requires-version
+  - id: controller-must-have-empty-prefix
     languages: [typescript]
     message: >
-      @Controller() must include a version prefix, e.g. @Controller("v1") or @Controller("v1/resource").
-      Unversioned routes cannot be evolved without breaking clients.
+      @Controller() must have no path prefix — the version lives in the ts-rest contract path.
+      Remove the string argument from @Controller() and add the version to the contract endpoint
+      path (e.g. path: "/v1/resource"). Every controller must expose routes via @TsRestHandler.
     severity: ERROR
-    pattern-either:
+    patterns:
       - pattern: |
-          @Controller()
+          @Controller("$PATH")
           class $CLASS { ... }
-      - patterns:
-          - pattern: |
-              @Controller("$PATH")
-              class $CLASS { ... }
-          - metavariable-regex:
-              metavariable: $PATH
-              regex: '^(?!v\d)'
     paths:
       include:
         - /backend/src/**

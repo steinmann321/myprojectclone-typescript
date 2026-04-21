@@ -72,6 +72,20 @@ module.exports = {
         ],
       },
     },
+    {
+      name: "ts-rest-nest-controllers-only",
+      severity: "error",
+      comment:
+        "@ts-rest/* imports are allowed only in controller files — services, modules, " +
+        "and other files must not import ts-rest directly.",
+      from: {
+        path: "^src/",
+        pathNot: ["\\.controller\\.ts$"],
+      },
+      to: {
+        path: "^@ts-rest/",
+      },
+    },
   ],
   options: {
     doNotFollow: {

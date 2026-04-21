@@ -15,6 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? CI_RETRY_COUNT : 0,
   reporter: "html",
   use: {
+    // BYPASS-JUSTIFICATION: baseURL is a Playwright config API property name; it cannot be renamed without breaking Playwright's config parsing — no camelCase alternative exists in the Playwright API.
     // biome-ignore lint/style/useNamingConvention: property name defined by Playwright's API
     baseURL: "http://localhost:3500",
     trace: "on-first-retry",

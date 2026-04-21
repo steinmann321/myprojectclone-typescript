@@ -7,6 +7,7 @@ import {
 } from "@myproject/shared";
 import { describe, expect, it, vi } from "vitest";
 import { getHealth, getUsers } from "./api";
+import { HTTP_STATUS } from "./constants/http";
 
 const mockUser: User = {
   id: "usr_1",
@@ -28,9 +29,15 @@ const mockHealth: HealthStatus = {
   timestamp: IsoTimestampSchema.parse(healthFixture.timestamp),
 };
 
-function makeFetchMock(body: unknown) {
+function makeFetchMock(body: ApiResultPayload<unknown>) {
+  const status = body.ok ? HTTP_STATUS.OK : HTTP_STATUS.INTERNAL_SERVER_ERROR;
+  // BYPASS-JUSTIFICATION: async arrow lacks the `(input, init?) => Promise<Response>` signature of `typeof fetch`; `unknown` cast is the only way to bridge the parameter-shape mismatch in this test helper without rewriting the mock as a full named function.
   // type-coverage:ignore-next-line
-  const impl = (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch;
+  const impl = (async () =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    })) as unknown as typeof fetch;
   return vi.spyOn(globalThis, "fetch").mockImplementation(impl);
 }
 

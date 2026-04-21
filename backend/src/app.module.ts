@@ -1,10 +1,17 @@
 import { Module } from "@nestjs/common";
+import { TsRestModule } from "@ts-rest/nest";
 import { HealthModule } from "./health/health.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { SeedModule } from "./seed/seed.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
-  imports: [PrismaModule, SeedModule, HealthModule, UsersModule],
+  imports: [
+    TsRestModule.register({ isGlobal: true }),
+    PrismaModule,
+    SeedModule,
+    HealthModule,
+    UsersModule,
+  ],
 })
 export class AppModule {}

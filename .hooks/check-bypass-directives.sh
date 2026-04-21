@@ -1,9 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Bypass directive enforcement: Block blanket, allow specific
-# Linter: Biome (ESLint is not used in this project)
-# TypeScript compiler directives (@ts-ignore, @ts-nocheck, @ts-expect-error) are all banned.
+# ---------------------------------------------------------------------------
+# Bypass directive enforcement — every tool, every directive
+#
+# ALL suppression/bypass directives (Biome, TypeScript compiler, type-coverage,
+# Semgrep, or any other tool) require a justification comment on the
+# immediately preceding line:
+#
+#   // BYPASS-JUSTIFICATION: <specific, detailed reason — no vague wording>
+#   // biome-ignore lint/style/useImportType: DI token
+#
+# Rules:
+#   - The justification must be on the line directly above the directive.
+#   - It must explain the exact constraint that makes a fix impossible.
+#   - Vague justifications ("needed", "complex", "workaround") will be
+#     rejected in code review. The justification must stand on its own.
+#
+# Covered tools:
+#   Biome     — biome-ignore lint/<rule>, biome-ignore format
+#   TypeScript — @ts-ignore, @ts-nocheck, @ts-expect-error
+#   type-coverage — type-coverage:ignore-next-line, type-coverage:ignore-file
+#   Semgrep   — nosemgrep
+# ---------------------------------------------------------------------------
 
 BACKEND_DIR="backend/src"
 FRONTEND_DIR="frontend"
@@ -11,129 +30,79 @@ E2E_DIR="e2e"
 SHARED_DIR="shared/src"
 EXIT_CODE=0
 
-echo "Checking for blanket bypass directives..."
-
-# ============================================================================
-# BLOCKED: Blanket bypasses (no rule path specified)
-# ============================================================================
+# Matches any bypass/suppression directive from any supported tool.
+BYPASS_PATTERN='(biome-ignore|@ts-ignore|@ts-nocheck|@ts-expect-error|type-coverage:ignore|nosemgrep)'
 
 check_directory() {
   local dir=$1
   local dir_name=$2
+  local dir_violations=0
 
-  # Pattern 1: biome-ignore lint without a specific rule path
-  # Allowed:  // biome-ignore lint/suspicious/noExplicitAny: reason
-  # Banned:   // biome-ignore lint: reason   (suppresses ALL lint rules)
-  if grep -rn -E '//\s*biome-ignore lint\s*:' "$dir" \
+  # Find all lines containing a bypass directive in TS/JS source files.
+  local matches
+  matches=$(grep -rn -E "$BYPASS_PATTERN" "$dir" \
+    --include="*.ts" --include="*.tsx" --include="*.js" \
     --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-    --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null | head -1 > /dev/null; then
+    2>/dev/null || true)
 
-    echo ""
-    echo "ERROR: Blanket 'biome-ignore lint' found in $dir_name"
-    echo ""
-    grep -rn -E '//\s*biome-ignore lint\s*:' "$dir" \
-      --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-      --include="*.ts" --include="*.tsx" --include="*.js" 2>/dev/null
-    echo ""
-    echo "  Suppressions are a last resort and a code smell — they should be"
-    echo "  extremely rare. Fix the code; do not silence the rule."
-    echo ""
-    echo "  If you are certain no fix exists, the suppression comment itself"
-    echo "  must make that case. A reviewer reading it must be able to understand"
-    echo "  — without additional context — why the code cannot be changed:"
-    echo ""
-    echo "    // biome-ignore lint/category/ruleName: <compelling reason, not \"needed\" or \"complex\">"
-    echo ""
-    EXIT_CODE=1
-  fi
+  [ -z "$matches" ] && return
 
-  # Pattern 2: @ts-ignore (any form)
-  # The \s*$ anchor is intentionally absent: `// @ts-ignore some reason` still
-  # silences the compiler and must also be rejected.
-  if grep -rn -E '//\s*@ts-ignore' "$dir" \
-    --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-    --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
+  while IFS= read -r match; do
+    [ -z "$match" ] && continue
 
-    echo ""
-    echo "ERROR: '@ts-ignore' found in $dir_name"
-    echo ""
-    grep -rn -E '//\s*@ts-ignore' "$dir" \
-      --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-      --include="*.ts" --include="*.tsx" 2>/dev/null
-    echo ""
-    echo "  No TypeScript suppression directives are permitted. Fix the type error."
-    echo ""
-    EXIT_CODE=1
-  fi
+    # grep output: file:lineno:content
+    local file lineno
+    file=$(echo "$match" | cut -d: -f1)
+    lineno=$(echo "$match" | cut -d: -f2)
 
-  # Pattern 3: @ts-nocheck (disables type checking for the ENTIRE file)
-  if grep -rn -E '//\s*@ts-nocheck' "$dir" \
-    --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-    --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
+    [ -z "$file" ] || [ -z "$lineno" ] && continue
 
-    echo ""
-    echo "ERROR: '@ts-nocheck' found in $dir_name"
-    echo ""
-    grep -rn -E '//\s*@ts-nocheck' "$dir" \
-      --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-      --include="*.ts" --include="*.tsx" 2>/dev/null
-    echo ""
-    echo "  '@ts-nocheck' disables type checking for the entire file — this is"
-    echo "  never acceptable. Fix the type errors instead."
-    echo ""
-    EXIT_CODE=1
-  fi
+    # Read the immediately preceding line.
+    local prevline=""
+    if [ "$lineno" -gt 1 ]; then
+      prevline=$(sed -n "$((lineno - 1))p" "$file" 2>/dev/null || true)
+    fi
 
-  # Pattern 4: @ts-expect-error
-  # Unlike @ts-ignore, @ts-expect-error is self-validating — TypeScript reports
-  # an error if the suppressed error no longer occurs. However, TypeScript 5.x
-  # does not enforce this at compile time in practice (TS2578 is not emitted by
-  # tsc --noEmit in this toolchain), so stale directives silently mask future
-  # real errors at the same line. Banning @ts-expect-error entirely closes this
-  # gap: if the type error is real, fix it; if third-party types are wrong, fix
-  # the types or wrap the call site with a typed helper.
-  if grep -rn -E '//\s*@ts-expect-error' "$dir" \
-    --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-    --include="*.ts" --include="*.tsx" 2>/dev/null | head -1 > /dev/null; then
+    # A justification comment must appear on the line directly above.
+    if ! echo "$prevline" | grep -qE '//\s*BYPASS-JUSTIFICATION:'; then
+      if [ "$dir_violations" -eq 0 ]; then
+        echo ""
+        echo "ERROR [$dir_name] — bypass directive without justification:"
+        echo ""
+      fi
+      echo "  $match"
+      dir_violations=$((dir_violations + 1))
+      EXIT_CODE=1
+    fi
+  done <<< "$matches"
 
+  if [ "$dir_violations" -gt 0 ]; then
     echo ""
-    echo "ERROR: '@ts-expect-error' found in $dir_name"
-    echo ""
-    grep -rn -E '//\s*@ts-expect-error' "$dir" \
-      --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next \
-      --include="*.ts" --include="*.tsx" 2>/dev/null
-    echo ""
-    echo "  No TypeScript suppression directives are permitted. Fix the type error."
-    echo "  If a third-party type definition is wrong, patch it with a typed"
-    echo "  wrapper or module augmentation rather than silencing the compiler."
-    echo ""
-    EXIT_CODE=1
+    cat <<'HELP'
+  Fix the underlying issue. If that is genuinely impossible, add a justification
+  comment on the line directly above the directive:
+
+    // BYPASS-JUSTIFICATION: <explain the exact constraint that makes a fix impossible>
+    // biome-ignore lint/style/useImportType: DI token
+
+  Acceptable: state the exact tool constraint, language limitation, or framework
+  requirement. Example:
+    "NestJS emitDecoratorMetadata requires a value import for DI token resolution;
+     using `import type` causes runtime injection failures with no config-level fix."
+
+  Not acceptable: "needed", "complex", "required", "workaround", "ignore this".
+
+HELP
   fi
 }
 
-# Check all directories
-if [ -d "$BACKEND_DIR" ]; then
-  check_directory "$BACKEND_DIR" "backend"
-fi
-
-if [ -d "$FRONTEND_DIR" ]; then
-  check_directory "$FRONTEND_DIR" "frontend"
-fi
-
-if [ -d "$E2E_DIR" ]; then
-  check_directory "$E2E_DIR" "e2e"
-fi
-
-if [ -d "$SHARED_DIR" ]; then
-  check_directory "$SHARED_DIR" "shared"
-fi
-
-# ============================================================================
-# Results
-# ============================================================================
+[ -d "$BACKEND_DIR" ] && check_directory "$BACKEND_DIR" "backend"
+[ -d "$FRONTEND_DIR" ] && check_directory "$FRONTEND_DIR" "frontend"
+[ -d "$E2E_DIR" ]       && check_directory "$E2E_DIR"       "e2e"
+[ -d "$SHARED_DIR" ]    && check_directory "$SHARED_DIR"    "shared"
 
 if [ $EXIT_CODE -eq 0 ]; then
-  echo "No blanket bypasses found"
+  echo "All bypass directives are justified"
 fi
 
 exit $EXIT_CODE

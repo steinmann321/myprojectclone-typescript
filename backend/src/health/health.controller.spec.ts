@@ -1,14 +1,11 @@
 import "reflect-metadata";
-import type { ApiResultPayload } from "@myproject/shared";
-import { HttpException } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-import { beforeAll, describe, expect, it } from "vitest";
+import type { HealthStatus } from "@myproject/shared";
+import type { NestFastifyApplication } from "@nestjs/platform-fastify";
+import supertest from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../constants/http";
-import { PrismaService } from "../prisma/prisma.service";
-import { HealthController } from "./health.controller";
-// Import to ensure health.module.ts is included in LCOV
+import { createNestTestApp } from "../test-utils";
 import { HealthModule } from "./health.module";
-import { HealthService } from "./health.service";
 
 const fixedRow = {
   id: 1,
@@ -23,67 +20,55 @@ const mockPrisma = {
   },
 };
 
+const nullPrisma = {
+  healthMessage: {
+    findFirst: () => Promise.resolve(null),
+  },
+};
+
 describe("HealthController", () => {
-  let controller: HealthController;
+  let app: NestFastifyApplication;
+  let nullApp: NestFastifyApplication;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({
-      controllers: [HealthController],
-      providers: [HealthService, { provide: PrismaService, useValue: mockPrisma }],
-    }).compile();
+    app = await createNestTestApp(HealthModule, mockPrisma);
+    nullApp = await createNestTestApp(HealthModule, nullPrisma);
+  });
 
-    controller = module.get(HealthController);
+  afterAll(async () => {
+    await app.close();
+    await nullApp.close();
   });
 
   it("HealthModule is defined", () => {
     expect(HealthModule).toBeDefined();
   });
 
-  it("returns ok:true with a HealthStatus", async () => {
-    const result = await controller.getHealth();
-    expect(result.ok).toBe(true);
-    if (!result.ok) {
-      return;
-    }
-    expect(typeof result.data.message).toBe("string");
-    expect(result.data.message.length).toBeGreaterThan(0);
-    expect(result.data.status).toBe("ok");
+  it("GET /api/v1/health → 200 with ok:true and health data", async () => {
+    const res = await supertest(app.getHttpServer()).get("/api/v1/health");
+    // BYPASS-JUSTIFICATION: supertest types res.body as any; a typed cast is the only way to assert response fields without introducing untestable runtime type guards in the test.
+    // type-coverage:ignore-next-line
+    const body = res.body as { ok: true; data: HealthStatus };
+    expect(res.status).toBe(HTTP_STATUS.OK);
+    expect(body.ok).toBe(true);
+    expect(body.data.status).toBe("ok");
   });
 
   it("message matches the seeded fixture text", async () => {
-    const result = await controller.getHealth();
-    if (!result.ok) {
-      throw new Error("Expected ok:true");
-    }
-    expect(result.data.message).toContain("database fixture");
+    const res = await supertest(app.getHttpServer()).get("/api/v1/health");
+    // BYPASS-JUSTIFICATION: supertest types res.body as any; a typed cast is the only way to assert response fields without introducing untestable runtime type guards in the test.
+    // type-coverage:ignore-next-line
+    const body = res.body as { ok: true; data: HealthStatus };
+    expect(body.data.message).toContain("database fixture");
   });
 
-  it("throws HttpException when health record is absent", async () => {
-    const nullPrisma = {
-      healthMessage: { findFirst: () => Promise.resolve(null) },
-    };
-    const module2 = await Test.createTestingModule({
-      controllers: [HealthController],
-      providers: [HealthService, { provide: PrismaService, useValue: nullPrisma }],
-    }).compile();
-
-    const nullController = module2.get(HealthController);
-    let threw = false;
-    try {
-      await nullController.getHealth();
-    } catch (err) {
-      threw = true;
-      expect(err).toBeInstanceOf(HttpException);
-      // type-coverage:ignore-next-line
-      const httpEx = err as HttpException;
-      expect(httpEx.getStatus()).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR);
-      // type-coverage:ignore-next-line
-      const body = httpEx.getResponse() as ApiResultPayload<never>;
-      expect(body.ok).toBe(false);
-      if (!body.ok) {
-        expect(body.error).toBe("Health record not found");
-      }
-    }
-    expect(threw).toBe(true);
+  it("GET /api/v1/health → 500 with ok:false when health record is absent", async () => {
+    const res = await supertest(nullApp.getHttpServer()).get("/api/v1/health");
+    // BYPASS-JUSTIFICATION: supertest types res.body as any; a typed cast is the only way to assert response fields without introducing untestable runtime type guards in the test.
+    // type-coverage:ignore-next-line
+    const body = res.body as { ok: false; error: string };
+    expect(res.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    expect(body.ok).toBe(false);
+    expect(body.error).toBe("Health record not found");
   });
 });

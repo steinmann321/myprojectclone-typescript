@@ -42,6 +42,18 @@ module.exports = {
       from: { path: "^components/" },
       to: { path: "^app/" },
     },
+    {
+      name: "ts-rest-client-single-location",
+      severity: "error",
+      comment:
+        "Only lib/api-client.ts may import @ts-rest/* — all other code must use the shared apiClient singleton.",
+      from: {
+        pathNot: ["^lib/api-client\\.ts$"],
+      },
+      to: {
+        path: "^@ts-rest/",
+      },
+    },
   ],
   options: {
     doNotFollow: {

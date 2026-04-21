@@ -20,7 +20,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.spec.ts", "src/main.ts", "src/env.ts", "src/constants/**"],
       reportsDirectory: "coverage",
-      thresholds: { lines: 90, functions: 90, branches: 90 },
+      thresholds: { perFile: true, lines: 90, functions: 90, branches: 90 },
     },
   },
 });

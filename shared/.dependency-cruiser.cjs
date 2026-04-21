@@ -117,6 +117,39 @@ module.exports = {
         path: "^src/utils/",
       },
     },
+    {
+      name: "contracts-layer-dag",
+      severity: "error",
+      comment:
+        "contracts/ may only import from models/ dtos/ types/ errors/ constants/ — not utils/ or events/",
+      from: {
+        path: "^src/contracts/",
+      },
+      to: {
+        path: "^src/",
+        pathNot: [
+          "^src/contracts/",
+          "^src/models/",
+          "^src/dtos/",
+          "^src/types/",
+          "^src/errors/",
+          "^src/constants/",
+        ],
+      },
+    },
+    {
+      name: "no-import-from-contracts",
+      severity: "error",
+      comment:
+        "Only src/index.ts may re-export from contracts/ — nothing else should import it directly",
+      from: {
+        path: "^src/",
+        pathNot: ["^src/contracts/", "^src/index\\.ts$"],
+      },
+      to: {
+        path: "^src/contracts/",
+      },
+    },
   ],
 
   options: {

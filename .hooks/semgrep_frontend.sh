@@ -11,3 +11,4 @@ fi
 
 semgrep scan --config .semgrep/frontend-testid.yml frontend/app frontend/components frontend/lib --error
 semgrep scan --config .semgrep/frontend.yml frontend/app frontend/components frontend/lib --error
+semgrep scan --config .semgrep/ts-rest.yml frontend/app frontend/components frontend/lib --error

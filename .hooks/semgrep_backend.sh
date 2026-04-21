@@ -10,3 +10,4 @@ if ! command -v semgrep &> /dev/null; then
 fi
 
 semgrep scan --config .semgrep/backend.yml backend/src --error
+semgrep scan --config .semgrep/ts-rest.yml backend/src --error

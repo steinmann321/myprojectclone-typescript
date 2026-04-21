@@ -239,6 +239,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: contract-completeness
+        name: backend — every contract route has a @TsRestHandler implementation
+        entry: ./.hooks/check-contract-completeness.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: eslint-promises
         name: typescript — floating promise detection (no-floating-promises, no-misused-promises)
         entry: ./.hooks/eslint_promises.sh
