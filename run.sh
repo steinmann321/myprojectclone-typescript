@@ -20,7 +20,7 @@ done
 
 # Backend
 echo "Starting backend..."
-bun run "$ROOT/backend/src/index.ts" > "$PID_DIR/backend.log" 2>&1 &
+bun --cwd "$ROOT/backend" src/main.ts > "$PID_DIR/backend.log" 2>&1 &
 echo $! > "$PID_DIR/backend.pid"
 echo "  backend PID $(cat "$PID_DIR/backend.pid") → http://localhost:3501"
 

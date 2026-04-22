@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "bun run --parallel dev:backend dev:frontend",
-    "dev:backend": "bun --watch run backend/src/main.ts",
+    "dev:backend": "bun --cwd backend --watch src/main.ts",
     "dev:frontend": "bun run --cwd frontend next dev --port 3500",
     "build": "bun run build:shared && bun run build:frontend",
     "build:shared": "bun run --cwd shared tsc --noEmit",
