@@ -11,7 +11,16 @@ if ! command -v semgrep &> /dev/null; then
   exit 1
 fi
 
-semgrep scan --config .semgrep/arch.yml \
+if ! semgrep scan --config .semgrep/arch.yml \
   backend/src \
   frontend/app frontend/components frontend/lib \
-  --error
+  --error; then
+  echo ""
+  echo "[semgrep_arch] FAILED: cross-package boundary violation"
+  echo "The rule message above states the exact location."
+  echo "Backend and frontend are isolated packages — they communicate via HTTP API only."
+  echo "If a type must cross the boundary, define it in shared/src/ and import from '@myproject/shared'."
+  echo "Forbidden: # nosemgrep suppression. Fix the code, not the rule."
+  echo "Reproduce: semgrep scan --config .semgrep/arch.yml backend/src frontend/app frontend/components frontend/lib --error"
+  exit 1
+fi

@@ -12,9 +12,32 @@ if ! command -v semgrep &> /dev/null; then
 fi
 
 echo "Checking shared layer structure and naming conventions..."
-semgrep scan --config .semgrep/shared-structure.yml shared/src --error
+if ! semgrep scan --config .semgrep/shared-structure.yml shared/src --error; then
+  echo ""
+  echo "[semgrep_shared-arch] FAILED: shared-structure.yml (naming, layer placement, or construct)"
+  echo "The rule message above states the exact fix. Rules enforced:"
+  echo "  - Zod schemas in shared/ must have a 'Schema' suffix"
+  echo "  - Types in shared/dtos/ must end in Dto, Request, Response, Input, or Payload"
+  echo "  - Types in shared/events/ must end in Event or Message"
+  echo "  - CRUD schemas (Create/Update/Delete/Patch/Upsert prefix) belong in dtos/, not models/"
+  echo "  - No classes or TypeScript enums — use Zod schemas and z.infer<> types"
+  echo "  - Function exports belong in shared/utils/ only"
+  echo "  - index.ts files must only re-export, never declare"
+  echo "Forbidden: # nosemgrep suppression. Fix the code, not the rule."
+  echo "Reproduce: semgrep scan --config .semgrep/shared-structure.yml shared/src --error"
+  exit 1
+fi
 
 echo "Checking for shared pattern redefinitions in consumers..."
-semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error
+if ! semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error; then
+  echo ""
+  echo "[semgrep_shared-arch] FAILED: shared-consumers.yml (type redefined outside shared/)"
+  echo "The rule message above states the exact fix."
+  echo "Types and schemas ending in Dto, Schema, Response, Event, or Message must be defined"
+  echo "in shared/src/ and imported from '@myproject/shared'. Do not redefine them in backend or frontend."
+  echo "Forbidden: # nosemgrep suppression. Fix the code, not the rule."
+  echo "Reproduce: semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error"
+  exit 1
+fi
 
 echo "Shared architecture enforcement passed."

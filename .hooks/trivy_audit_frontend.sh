@@ -8,5 +8,21 @@ if ! command -v trivy &> /dev/null; then
   exit 1
 fi
 
-# Scan for MEDIUM, HIGH, and CRITICAL vulnerabilities in dependencies
-trivy fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./
+if ! trivy fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./; then
+  echo ""
+  echo "[trivy_audit_frontend] FAILED: vulnerability detected (MEDIUM / HIGH / CRITICAL)"
+  echo "SECURITY: vulnerabilities must be fixed. They cannot be suppressed, ignored, or bypassed."
+  echo "The 'Fixed Version' column in the output above shows the target version to update to."
+  echo "Fix options in order of preference:"
+  echo "  1. Direct dependency: bun update <package>"
+  echo "  2. Transitive dependency (no direct bump available): add a root-level override"
+  echo "       root package.json → \"overrides\": { \"<package>\": \"^<fixed-version>\" }"
+  echo "       then run: bun install"
+  echo "  3. No fix exists upstream: pin to the last known-safe version, or replace the dependency with a safe alternative."
+  echo "Forbidden:"
+  echo "  - --ignore-unfixed, --ignorefile, or --skip-dirs flags"
+  echo "  - Adding entries to .trivyignore"
+  echo "  - Lowering --severity to exclude MEDIUM or HIGH"
+  echo "Reproduce: cd frontend && trivy fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./"
+  exit 1
+fi
