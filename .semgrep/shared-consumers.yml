@@ -2,7 +2,7 @@ rules:
   # Enforce shared types - Backend (no DTO interfaces or type aliases outside shared)
   - id: backend-no-dto-definitions
     languages: [typescript]
-    message: "Define DTOs in shared, not backend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define DTOs in shared, not backend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern-either:
@@ -24,7 +24,7 @@ rules:
   # Enforce shared types - Frontend (no Response/Dto interfaces)
   - id: frontend-no-dto-definitions
     languages: [typescript]
-    message: "Define response types in shared, not frontend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define response types in shared, not frontend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern-either:
@@ -48,7 +48,7 @@ rules:
   # Enforce imports from shared package in backend
   - id: backend-import-dto-from-local
     languages: [typescript]
-    message: "Import DTOs from '@myproject/shared', not from local './dto' directory."
+    message: "Import DTOs from '@myprojectclone-typescript/shared', not from local './dto' directory."
     severity: ERROR
     patterns:
       - pattern: |
@@ -65,7 +65,7 @@ rules:
   # Block Schema redefinitions in backend — define in shared/ instead
   - id: backend-no-schema-definitions
     languages: [typescript]
-    message: "Define Zod schemas in shared/, not backend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define Zod schemas in shared/, not backend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern: |
@@ -80,7 +80,7 @@ rules:
   # Block Schema redefinitions in frontend — define in shared/ instead
   - id: frontend-no-schema-definitions
     languages: [typescript]
-    message: "Define Zod schemas in shared/, not frontend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define Zod schemas in shared/, not frontend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern: |
@@ -97,7 +97,7 @@ rules:
   # Block Event type redefinitions in backend — define in shared/ instead
   - id: backend-no-event-definitions
     languages: [typescript]
-    message: "Define event types in shared/, not backend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define event types in shared/, not backend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern-either:
@@ -119,7 +119,7 @@ rules:
   # Block Event type redefinitions in frontend — define in shared/ instead
   - id: frontend-no-event-definitions
     languages: [typescript]
-    message: "Define event types in shared/, not frontend. Import from '@myproject/shared' instead. Found: $NAME"
+    message: "Define event types in shared/, not frontend. Import from '@myprojectclone-typescript/shared' instead. Found: $NAME"
     severity: ERROR
     patterns:
       - pattern-either:

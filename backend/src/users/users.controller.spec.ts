@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import type { User } from "@myproject/shared";
+import type { User } from "@myprojectclone-typescript/shared";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import supertest from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

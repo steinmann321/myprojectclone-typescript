@@ -1,5 +1,5 @@
 {
-  "name": "@myproject/backend",
+  "name": "@myprojectclone-typescript/backend",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@fastify/cors": "^9.0.1",
-    "@myproject/shared": "workspace:*",
+    "@myprojectclone-typescript/shared": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-fastify": "^11.0.0",

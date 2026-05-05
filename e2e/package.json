@@ -1,5 +1,5 @@
 {
-  "name": "@myproject/e2e",
+  "name": "@myprojectclone-typescript/e2e",
   "private": true,
   "type": "module",
   "scripts": {

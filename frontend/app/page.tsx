@@ -1,4 +1,4 @@
-import type { User } from "@myproject/shared";
+import type { User } from "@myprojectclone-typescript/shared";
 import { Button } from "@/components/ui/button";
 import { getUsers } from "@/lib/api";
 

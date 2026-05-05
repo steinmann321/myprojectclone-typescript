@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "myproject",
-  description: "myproject monorepo template",
+  title: "myprojectclone-typescript",
+  description: "myprojectclone-typescript monorepo template",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

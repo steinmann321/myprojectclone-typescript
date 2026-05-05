@@ -1,7 +1,7 @@
-import type { HealthStatus } from "@myproject/shared";
+import type { HealthStatus } from "@myprojectclone-typescript/shared";
 // BYPASS-JUSTIFICATION: Zod schema runtime bindings (HealthStatusSchema etc.) are needed for .parse() calls; type-coverage reports the runtime import line as uncovered because the inferred generic types are internal ZodType placeholders.
 // type-coverage:ignore-next-line
-import { HealthStatusSchema, IsoTimestampSchema, SemanticVersionSchema } from "@myproject/shared";
+import { HealthStatusSchema, IsoTimestampSchema, SemanticVersionSchema } from "@myprojectclone-typescript/shared";
 import { Injectable } from "@nestjs/common";
 // BYPASS-JUSTIFICATION: NestJS emitDecoratorMetadata requires a value import for constructor parameter DI token resolution; using import type causes runtime injection failures with no config-level fix.
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata

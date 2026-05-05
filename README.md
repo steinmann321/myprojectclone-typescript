@@ -1,4 +1,4 @@
-# myproject
+# myprojectclone-typescript
 
 Bun monorepo: NestJS backend + Next.js frontend + Prisma (SQLite) + Zod schemas in shared/.
 
@@ -8,7 +8,7 @@ Bun monorepo: NestJS backend + Next.js frontend + Prisma (SQLite) + Zod schemas 
 |---------|-------------|------|
 | `backend/` | NestJS + Fastify HTTP server, Prisma ORM (SQLite) | :3501 |
 | `frontend/` | Next.js 15 App Router, Tailwind CSS | :3500 |
-| `shared/` | `@myproject/shared` — Zod schemas + inferred TS types, no build step | — |
+| `shared/` | `@myprojectclone-typescript/shared` — Zod schemas + inferred TS types, no build step | — |
 | `e2e/` | Playwright tests (Chromium), auto-starts both servers | — |
 
 ---
@@ -208,7 +208,7 @@ bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint is
 | `noMagicNumbers` / semgrep constants | Move to a `constants/` file — this applies to test files too; place test data in the package's `constants/` directory |
 | `noExplicitAny` | Replace with a specific type or `unknown` |
 | `noReExportAll` | Replace `export * from '…'` with named exports |
-| `backend-no-dto-definitions` | Define in `shared/` and import from `@myproject/shared` |
+| `backend-no-dto-definitions` | Define in `shared/` and import from `@myprojectclone-typescript/shared` |
 | `no-circular` (depcruise) | Restructure imports to break the cycle |
 | `services-no-controllers` (depcruise) | Remove the controller import from the service |
 | File exceeds line limit | Split into smaller modules |

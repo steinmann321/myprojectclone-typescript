@@ -1,4 +1,4 @@
-import type { ApiResultPayload, HealthStatus, User } from "@myproject/shared";
+import type { ApiResultPayload, HealthStatus, User } from "@myprojectclone-typescript/shared";
 import { apiClient } from "@/lib/api-client";
 
 export async function getUsers(): Promise<User[]> {

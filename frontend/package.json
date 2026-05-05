@@ -1,5 +1,5 @@
 {
-  "name": "@myproject/frontend",
+  "name": "@myprojectclone-typescript/frontend",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.4.0",
-    "@myproject/shared": "workspace:*",
+    "@myprojectclone-typescript/shared": "workspace:*",
     "@ts-rest/core": "^3.52.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

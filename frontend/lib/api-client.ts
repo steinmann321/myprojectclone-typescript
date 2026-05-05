@@ -1,4 +1,4 @@
-import { contract } from "@myproject/shared";
+import { contract } from "@myprojectclone-typescript/shared";
 import { initClient } from "@ts-rest/core";
 import { env } from "@/lib/env";
 

@@ -1,4 +1,4 @@
-# myproject
+# myprojectclone-typescript
 
 Bun monorepo: Next.js frontend (:3500) + NestJS/Fastify backend (:3501) + Prisma (SQLite) + Zod schemas in shared/.
 
@@ -18,7 +18,7 @@ bun run build     # production build
 
 - `backend/`  — NestJS + Fastify HTTP server, Prisma ORM (SQLite), :3501
 - `frontend/` — Next.js 15 App Router, Tailwind CSS, :3500
-- `shared/`   — `@myproject/shared` Zod schemas + inferred TS types (no build step)
+- `shared/`   — `@myprojectclone-typescript/shared` Zod schemas + inferred TS types (no build step)
 - `e2e/`      — Playwright real e2e tests (auto-starts servers)
 
 ## Pre-commit hooks

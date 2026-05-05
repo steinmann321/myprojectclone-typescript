@@ -1,10 +1,10 @@
-import type { ApiResultPayload, HealthStatus, User } from "@myproject/shared";
+import type { ApiResultPayload, HealthStatus, User } from "@myprojectclone-typescript/shared";
 import {
   IsoTimestampSchema,
   isHealthDegraded,
   isHealthOk,
   SemanticVersionSchema,
-} from "@myproject/shared";
+} from "@myprojectclone-typescript/shared";
 import { describe, expect, it, vi } from "vitest";
 import { getHealth, getUsers } from "./api";
 import { HTTP_STATUS } from "./constants/http";

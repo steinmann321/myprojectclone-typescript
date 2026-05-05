@@ -1,5 +1,5 @@
-import type { HealthStatus } from "@myproject/shared";
-import { isHealthOk } from "@myproject/shared";
+import type { HealthStatus } from "@myprojectclone-typescript/shared";
+import { isHealthOk } from "@myprojectclone-typescript/shared";
 import { getHealth } from "@/lib/api";
 
 const statusColors: Record<HealthStatus["status"], string> = {

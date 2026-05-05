@@ -1,5 +1,5 @@
-import type { User } from "@myproject/shared";
-import { UserRoleSchema } from "@myproject/shared";
+import type { User } from "@myprojectclone-typescript/shared";
+import { UserRoleSchema } from "@myprojectclone-typescript/shared";
 import { Injectable } from "@nestjs/common";
 // BYPASS-JUSTIFICATION: NestJS emitDecoratorMetadata requires a value import for constructor parameter DI token resolution; using import type causes runtime injection failures with no config-level fix.
 // biome-ignore lint/style/useImportType: DI token — value import required for emitDecoratorMetadata

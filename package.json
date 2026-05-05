@@ -1,5 +1,5 @@
 {
-  "name": "myproject",
+  "name": "myprojectclone-typescript",
   "private": true,
   "workspaces": [
     "shared",

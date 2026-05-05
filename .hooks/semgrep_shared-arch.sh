@@ -34,7 +34,7 @@ if ! semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/ap
   echo "[semgrep_shared-arch] FAILED: shared-consumers.yml (type redefined outside shared/)"
   echo "The rule message above states the exact fix."
   echo "Types and schemas ending in Dto, Schema, Response, Event, or Message must be defined"
-  echo "in shared/src/ and imported from '@myproject/shared'. Do not redefine them in backend or frontend."
+  echo "in shared/src/ and imported from '@myprojectclone-typescript/shared'. Do not redefine them in backend or frontend."
   echo "Forbidden: # nosemgrep suppression. Fix the code, not the rule."
   echo "Reproduce: semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error"
   exit 1

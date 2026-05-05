@@ -1,4 +1,4 @@
-import { contract, HEALTH_ERROR_MESSAGES } from "@myproject/shared";
+import { contract, HEALTH_ERROR_MESSAGES } from "@myprojectclone-typescript/shared";
 import { Controller } from "@nestjs/common";
 import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { HTTP_STATUS } from "../constants/http";

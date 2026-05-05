@@ -1,4 +1,4 @@
-import { contract } from "@myproject/shared";
+import { contract } from "@myprojectclone-typescript/shared";
 import { Controller } from "@nestjs/common";
 import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { HTTP_STATUS } from "../constants/http";

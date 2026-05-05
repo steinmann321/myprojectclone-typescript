@@ -2,7 +2,7 @@ rules:
   # Backend numeric constants enforcement
   - id: backend-enforce-numeric-constants
     languages: [typescript]
-    message: "Use constants for numbers. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myproject/shared (shared/src/constants/)."
+    message: "Use constants for numbers. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
     severity: ERROR
     patterns:
       - pattern: $N
@@ -28,7 +28,7 @@ rules:
   # Backend string constants enforcement
   - id: backend-enforce-string-constants
     languages: [typescript]
-    message: "Use constants for strings. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myproject/shared (shared/src/constants/)."
+    message: "Use constants for strings. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
     severity: ERROR
     patterns:
       - pattern-either:

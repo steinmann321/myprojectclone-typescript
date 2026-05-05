@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import type { HealthStatus } from "@myproject/shared";
+import type { HealthStatus } from "@myprojectclone-typescript/shared";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import supertest from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { HealthModule } from "./health.module";
 const fixedRow = {
   id: 1,
   status: "ok",
-  message: "myproject is running. This message was inserted by the database fixture.",
+  message: "myprojectclone-typescript is running. This message was inserted by the database fixture.",
   version: "1.0.0",
 };
 

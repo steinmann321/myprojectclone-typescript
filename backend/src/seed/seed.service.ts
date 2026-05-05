@@ -19,7 +19,7 @@ export class SeedService implements OnApplicationBootstrap {
       create: {
         id: 1,
         status: "ok",
-        message: "myproject is running. This message was inserted by the database fixture.",
+        message: "myprojectclone-typescript is running. This message was inserted by the database fixture.",
         version: "1.0.0",
       },
     });
