@@ -54,6 +54,7 @@ mapfile -t FILES < <(
        -o -name "*.md" -o -name "*.yml" -o -name "*.sh" \) \
     ! -path "*/node_modules/*" \
     ! -name "bun.lock" \
+    ! -name "install.sh" \
     | sort
 )
 
