@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# rename-project.sh — rebrand this template to your project name
-# Usage: ./rename-project.sh <new-name>
+# install.sh — rebrand this template to your project name
+# Usage: ./install.sh <new-name>
 #
 # Accepts any project name (e.g. "MW SSA App").
 # Derives a package-safe slug (e.g. mw-ssa-app) for code/config,
