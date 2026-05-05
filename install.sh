@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # install.sh — rebrand this template to your project name
-# Usage: ./install.sh <new-name>
+#
+# Local:  bash install.sh <new-name>
+# Remote: curl -fsSL <url>/install.sh | bash -s -- <new-name>
 #
 # Accepts any project name (e.g. "MW SSA App").
 # Derives a package-safe slug (e.g. mw-ssa-app) for code/config,
@@ -13,7 +15,7 @@ TEMPLATE_NAME="myprojectclone-typescript"
 NEW=${1:-}
 
 if [[ -z "$NEW" ]]; then
-  echo "Usage: $0 <new-name>" >&2
+  echo "Usage: bash install.sh <new-name>" >&2
   exit 1
 fi
 
@@ -47,8 +49,8 @@ echo "Slug:      $SLUG"
 echo "Display:   $DISPLAY"
 echo ""
 
-# Find all relevant regular files (skip symlinks, node_modules, bun.lock)
-mapfile -t FILES < <(
+# Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script)
+find_files() {
   find . -type f \
     \( -name "*.ts" -o -name "*.tsx" -o -name "*.json" \
        -o -name "*.md" -o -name "*.yml" -o -name "*.sh" \) \
@@ -56,17 +58,17 @@ mapfile -t FILES < <(
     ! -name "bun.lock" \
     ! -name "install.sh" \
     | sort
-)
+}
 
 # Step 1: Replace template name with slug everywhere
 CHANGED=0
-for f in "${FILES[@]}"; do
+while IFS= read -r f; do
   if grep -qF "$TEMPLATE_NAME" "$f" 2>/dev/null; then
     sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
     echo "  updated: $f"
     (( CHANGED++ )) || true
   fi
-done
+done < <(find_files)
 
 # Step 2: Apply display name in user-visible places (only when it differs from slug)
 if [[ "$DISPLAY" != "$SLUG" ]]; then
@@ -74,10 +76,10 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
   echo "Applying display name in headings and messages ..."
 
   # Markdown H1 headings
-  for f in "${FILES[@]}"; do
+  while IFS= read -r f; do
     [[ "$f" == *.md ]] || continue
     sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
-  done
+  done < <(find_files)
 
   # Frontend page title and description (layout.tsx)
   if [[ -f frontend/app/layout.tsx ]]; then
