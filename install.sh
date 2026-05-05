@@ -82,8 +82,16 @@ if ! command -v gitleaks &>/dev/null; then
   if [[ "$OS" == "Darwin" ]]; then
     brew install gitleaks
   else
-    curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/main/scripts/install.sh \
-      | sh -s -- -b "$HOME/.local/bin"
+    GL_VERSION=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest \
+      | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
+    case "$(uname -m)" in
+      x86_64)        GL_ARCH="x64" ;;
+      aarch64|arm64) GL_ARCH="arm64" ;;
+      *) echo "ERROR: unsupported arch $(uname -m) for gitleaks" >&2; exit 1 ;;
+    esac
+    mkdir -p "$HOME/.local/bin"
+    curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/gitleaks_${GL_VERSION}_linux_${GL_ARCH}.tar.gz" \
+      | tar -xz -C "$HOME/.local/bin" gitleaks
   fi
 fi
 echo "    gitleaks $(gitleaks version 2>/dev/null || gitleaks --version 2>/dev/null || echo "(installed)")"
@@ -97,8 +105,13 @@ if ! command -v osv-scanner &>/dev/null; then
   else
     OSV_VERSION=$(curl -s https://api.github.com/repos/google/osv-scanner/releases/latest \
       | grep '"tag_name"' | cut -d'"' -f4)
+    case "$(uname -m)" in
+      x86_64)        OSV_ARCH="amd64" ;;
+      aarch64|arm64) OSV_ARCH="arm64" ;;
+      *) echo "ERROR: unsupported arch $(uname -m) for osv-scanner" >&2; exit 1 ;;
+    esac
     mkdir -p "$HOME/.local/bin"
-    curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_amd64" \
+    curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_${OSV_ARCH}" \
       -o "$HOME/.local/bin/osv-scanner"
     chmod +x "$HOME/.local/bin/osv-scanner"
   fi
