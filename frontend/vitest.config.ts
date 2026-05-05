@@ -7,6 +7,10 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "."),
     },
   },
+  // zod 3.25 uses a namespace re-export (`import * as z …; export { z }`) that
+  // vitest's SSR module runner resolves as undefined on Linux/bun.
+  // noExternal forces vite to inline-bundle zod so the export is correct.
+  ssr: { noExternal: ["zod"] },
   test: {
     globals: false,
     environment: "node",

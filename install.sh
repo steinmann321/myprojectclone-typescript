@@ -226,6 +226,7 @@ if [[ ! -f backend/.env ]]; then
   echo "    Created backend/.env (DATABASE_URL=file:./data/dev.db)"
 fi
 mkdir -p backend/prisma/data
+bun run --cwd backend prisma generate
 bun run --cwd backend prisma migrate deploy
 echo "    Database ready."
 

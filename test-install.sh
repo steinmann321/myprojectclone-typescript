@@ -122,6 +122,31 @@ if [[ "${_INNER_TEST:-}" == "1" ]]; then
   check "Prisma DB file exists"             test -f backend/prisma/data/dev.db
   check "Playwright browser cache present"  test -d "$HOME/.cache/ms-playwright"
 
+  # ── Phase 8: unit tests ───────────────────────────────────────────────────
+  echo ""
+  echo "=== Phase 8: unit tests (bun run test) ==="
+
+  check "bun run test passes" bun run test
+
+  # ── Phase 9: backend server smoke test ────────────────────────────────────
+  echo ""
+  echo "=== Phase 9: backend smoke test ==="
+
+  bun run --cwd backend start &
+  BACKEND_PID=$!
+  backend_ok=false
+  for i in $(seq 1 20); do
+    if curl -sf http://localhost:3501/api/v1/health >/dev/null 2>&1; then
+      backend_ok=true
+      break
+    fi
+    sleep 2
+  done
+  kill "$BACKEND_PID" 2>/dev/null || true
+  wait "$BACKEND_PID" 2>/dev/null || true
+
+  check "backend starts and /v1/health responds" test "$backend_ok" = "true"
+
   # ── Summary ───────────────────────────────────────────────────────────────
   echo ""
   if [[ $FAIL -eq 0 ]]; then
@@ -145,7 +170,8 @@ echo "==> Archiving working tree (excluding .git, node_modules, .venv-precommit)
 TMPTAR="$REPO_ROOT/.test-install.tar.gz"
 trap 'rm -f "$TMPTAR"' EXIT
 
-tar -czf "$TMPTAR" \
+# COPYFILE_DISABLE suppresses macOS ._<file> metadata files in the archive
+COPYFILE_DISABLE=1 tar -czf "$TMPTAR" \
   --exclude='./.git' \
   --exclude='./node_modules' \
   --exclude='./.venv-precommit' \
