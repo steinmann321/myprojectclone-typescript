@@ -4,7 +4,7 @@ set -euo pipefail
 cd e2e
 
 if ! command -v trivy &> /dev/null; then
-  echo "ERROR: trivy is not installed. Install with: brew install trivy" >&2
+  echo "ERROR: trivy is not installed. Run bash install.sh <name> to set up the environment." >&2
   exit 1
 fi
 

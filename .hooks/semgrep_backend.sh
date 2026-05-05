@@ -2,14 +2,14 @@
 # Hook: Backend constants enforcement with semgrep
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
-
-if ! command -v semgrep &> /dev/null; then
-    echo "Error: semgrep not found. Install dependencies: pip install semgrep" >&2
-    exit 1
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SEMGREP="$REPO_ROOT/.venv-precommit/bin/semgrep"
+if [[ ! -x "$SEMGREP" ]]; then
+  echo "ERROR: semgrep not found in .venv-precommit. Run bash install.sh <name> to set up." >&2
+  exit 1
 fi
 
-if ! semgrep scan --config .semgrep/backend.yml backend/src --error; then
+if ! "$SEMGREP" scan --config .semgrep/backend.yml backend/src --error; then
   echo ""
   echo "[semgrep_backend] FAILED: backend.yml (constants, controller conventions, or SQL safety)"
   echo "The rule message above states the exact fix. Rules enforced:"
@@ -21,7 +21,7 @@ if ! semgrep scan --config .semgrep/backend.yml backend/src --error; then
   exit 1
 fi
 
-if ! semgrep scan --config .semgrep/ts-rest.yml backend/src --error; then
+if ! "$SEMGREP" scan --config .semgrep/ts-rest.yml backend/src --error; then
   echo ""
   echo "[semgrep_backend] FAILED: ts-rest.yml (contract and routing conventions)"
   echo "The rule message above states the exact fix. Rules enforced:"

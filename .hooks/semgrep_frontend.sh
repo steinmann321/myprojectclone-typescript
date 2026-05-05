@@ -2,14 +2,14 @@
 # Hook: Frontend constants enforcement with semgrep
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
-
-if ! command -v semgrep &> /dev/null; then
-    echo "Error: semgrep not found. Install dependencies: pip install semgrep" >&2
-    exit 1
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SEMGREP="$REPO_ROOT/.venv-precommit/bin/semgrep"
+if [[ ! -x "$SEMGREP" ]]; then
+  echo "ERROR: semgrep not found in .venv-precommit. Run bash install.sh <name> to set up." >&2
+  exit 1
 fi
 
-if ! semgrep scan --config .semgrep/frontend-testid.yml frontend/app frontend/components frontend/lib --error; then
+if ! "$SEMGREP" scan --config .semgrep/frontend-testid.yml frontend/app frontend/components frontend/lib --error; then
   echo ""
   echo "[semgrep_frontend] FAILED: frontend-testid.yml (test ID constants)"
   echo "The rule message above states the exact fix."
@@ -20,7 +20,7 @@ if ! semgrep scan --config .semgrep/frontend-testid.yml frontend/app frontend/co
   exit 1
 fi
 
-if ! semgrep scan --config .semgrep/frontend.yml frontend/app frontend/components frontend/lib --error; then
+if ! "$SEMGREP" scan --config .semgrep/frontend.yml frontend/app frontend/components frontend/lib --error; then
   echo ""
   echo "[semgrep_frontend] FAILED: frontend.yml (constants)"
   echo "The rule message above states the exact fix."
@@ -30,7 +30,7 @@ if ! semgrep scan --config .semgrep/frontend.yml frontend/app frontend/component
   exit 1
 fi
 
-if ! semgrep scan --config .semgrep/ts-rest.yml frontend/app frontend/components frontend/lib --error; then
+if ! "$SEMGREP" scan --config .semgrep/ts-rest.yml frontend/app frontend/components frontend/lib --error; then
   echo ""
   echo "[semgrep_frontend] FAILED: ts-rest.yml (API client conventions)"
   echo "The rule message above states the exact fix. Rules enforced:"

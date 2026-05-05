@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — rebrand this template to your project name
+# install.sh — rebrand this template to your project name and bootstrap all tools
 #
 # Local:  bash install.sh <new-name>
 # Remote: curl -fsSL <url>/install.sh | bash -s -- <new-name>
@@ -37,30 +37,119 @@ if [[ "$SLUG" == "$TEMPLATE_NAME" ]]; then
   exit 0
 fi
 
-# Detect sed in-place flag (macOS vs GNU)
+echo "Template:  $TEMPLATE_NAME"
+echo "Slug:      $SLUG"
+echo "Display:   $DISPLAY"
+echo ""
+
+# ── Platform detection ────────────────────────────────────────────────────────
+OS="$(uname -s)"
+
+# ── Step 1: Install bun (if missing) ─────────────────────────────────────────
+echo "==> Checking bun ..."
+if ! command -v bun &>/dev/null; then
+  echo "    bun not found — installing ..."
+  curl -fsSL https://bun.sh/install | bash
+  export PATH="$HOME/.bun/bin:$PATH"
+fi
+echo "    bun $(bun --version)"
+
+# ── Step 2: Verify python3 is available ──────────────────────────────────────
+echo "==> Checking python3 ..."
+if ! command -v python3 &>/dev/null; then
+  echo "ERROR: python3 is required but not found." >&2
+  if [[ "$OS" == "Darwin" ]]; then
+    echo "       Install it with: brew install python3" >&2
+  else
+    echo "       Install it with: sudo apt-get install python3 python3-venv" >&2
+  fi
+  exit 1
+fi
+echo "    $(python3 --version)"
+
+# ── Step 3: Create .venv-precommit/ and install tools ────────────────────────
+echo "==> Setting up .venv-precommit/ ..."
+python3 -m venv .venv-precommit
+.venv-precommit/bin/pip install --quiet --upgrade pip
+.venv-precommit/bin/pip install --quiet pre-commit semgrep pyyaml
+echo "    semgrep $(.venv-precommit/bin/semgrep --version 2>&1 | head -1)"
+echo "    pre-commit $(.venv-precommit/bin/pre-commit --version)"
+
+# ── Step 4: Install gitleaks ─────────────────────────────────────────────────
+echo "==> Checking gitleaks ..."
+if ! command -v gitleaks &>/dev/null; then
+  echo "    gitleaks not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install gitleaks
+  else
+    curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/main/scripts/install.sh \
+      | sh -s -- -b "$HOME/.local/bin"
+  fi
+fi
+echo "    gitleaks $(gitleaks version 2>/dev/null || gitleaks --version 2>/dev/null || echo "(installed)")"
+
+# ── Step 5: Install osv-scanner ──────────────────────────────────────────────
+echo "==> Checking osv-scanner ..."
+if ! command -v osv-scanner &>/dev/null; then
+  echo "    osv-scanner not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install osv-scanner
+  else
+    OSV_VERSION=$(curl -s https://api.github.com/repos/google/osv-scanner/releases/latest \
+      | grep '"tag_name"' | cut -d'"' -f4)
+    mkdir -p "$HOME/.local/bin"
+    curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_amd64" \
+      -o "$HOME/.local/bin/osv-scanner"
+    chmod +x "$HOME/.local/bin/osv-scanner"
+  fi
+fi
+echo "    osv-scanner $(osv-scanner --version 2>/dev/null || echo "(installed)")"
+
+# ── Step 6: Install trivy ────────────────────────────────────────────────────
+echo "==> Checking trivy ..."
+if ! command -v trivy &>/dev/null; then
+  echo "    trivy not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install trivy
+  else
+    curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+      | sh -s -- -b "$HOME/.local/bin"
+  fi
+fi
+echo "    trivy $(trivy --version 2>/dev/null | head -1 || echo "(installed)")"
+
+# On Linux, ensure ~/.local/bin is in PATH for this session
+if [[ "$OS" != "Darwin" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+  echo ""
+  echo "NOTE: Add the following to your ~/.bashrc or ~/.zshrc so the tools remain available:"
+  echo "  export PATH=\"\$HOME/.local/bin:\$PATH\""
+  echo ""
+fi
+
+# ── Detect sed in-place flag (macOS vs GNU) ───────────────────────────────────
 if sed --version &>/dev/null 2>&1; then
   SED_INPLACE=(-i)      # GNU sed
 else
   SED_INPLACE=(-i '')   # BSD/macOS sed
 fi
 
-echo "Template:  $TEMPLATE_NAME"
-echo "Slug:      $SLUG"
-echo "Display:   $DISPLAY"
-echo ""
-
-# Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script)
+# ── Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script) ──
 find_files() {
   find . -type f \
     \( -name "*.ts" -o -name "*.tsx" -o -name "*.json" \
        -o -name "*.md" -o -name "*.yml" -o -name "*.sh" \) \
     ! -path "*/node_modules/*" \
+    ! -path "*/.venv-precommit/*" \
     ! -name "bun.lock" \
     ! -name "install.sh" \
     | sort
 }
 
-# Step 1: Replace template name with slug everywhere
+echo ""
+echo "==> Renaming project files ..."
+
+# Step A: Replace template name with slug everywhere
 CHANGED=0
 while IFS= read -r f; do
   if grep -qF "$TEMPLATE_NAME" "$f" 2>/dev/null; then
@@ -70,7 +159,7 @@ while IFS= read -r f; do
   fi
 done < <(find_files)
 
-# Step 2: Apply display name in user-visible places (only when it differs from slug)
+# Step B: Apply display name in user-visible places (only when it differs from slug)
 if [[ "$DISPLAY" != "$SLUG" ]]; then
   echo ""
   echo "Applying display name in headings and messages ..."
@@ -103,7 +192,17 @@ fi
 
 echo ""
 echo "$CHANGED file(s) updated."
+
+# ── Step 7: Install dependencies ─────────────────────────────────────────────
 echo ""
-echo "Regenerating bun.lock ..."
+echo "==> Running bun install ..."
 bun install
-echo "Done."
+
+# ── Step 8: Wire git hooks via pre-commit ────────────────────────────────────
+echo ""
+echo "==> Installing pre-commit hooks ..."
+.venv-precommit/bin/pre-commit install
+
+echo ""
+echo "Done. Project renamed to '${DISPLAY}' (slug: ${SLUG})."
+echo "All tools are installed and git hooks are wired."

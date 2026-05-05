@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if ! command -v osv-scanner &>/dev/null; then
-  echo "ERROR: osv-scanner is not installed. Install with: brew install osv-scanner" >&2
+  echo "ERROR: osv-scanner is not installed. Run bash install.sh <name> to set up the environment." >&2
   exit 1
 fi
 

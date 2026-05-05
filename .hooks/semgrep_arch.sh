@@ -4,14 +4,14 @@
 # dep-cruiser runs per-package and cannot catch this; semgrep closes the gap.
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
-
-if ! command -v semgrep &> /dev/null; then
-  echo "Error: semgrep not found. Install dependencies: pip install semgrep" >&2
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SEMGREP="$REPO_ROOT/.venv-precommit/bin/semgrep"
+if [[ ! -x "$SEMGREP" ]]; then
+  echo "ERROR: semgrep not found in .venv-precommit. Run bash install.sh <name> to set up." >&2
   exit 1
 fi
 
-if ! semgrep scan --config .semgrep/arch.yml \
+if ! "$SEMGREP" scan --config .semgrep/arch.yml \
   backend/src \
   frontend/app frontend/components frontend/lib \
   --error; then

@@ -4,15 +4,15 @@
 # 2. Consumer redefinition blocking (backend/ + frontend/)
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$PATH"
-
-if ! command -v semgrep &> /dev/null; then
-  echo "Error: semgrep not found. Install dependencies: pip install semgrep" >&2
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SEMGREP="$REPO_ROOT/.venv-precommit/bin/semgrep"
+if [[ ! -x "$SEMGREP" ]]; then
+  echo "ERROR: semgrep not found in .venv-precommit. Run bash install.sh <name> to set up." >&2
   exit 1
 fi
 
 echo "Checking shared layer structure and naming conventions..."
-if ! semgrep scan --config .semgrep/shared-structure.yml shared/src --error; then
+if ! "$SEMGREP" scan --config .semgrep/shared-structure.yml shared/src --error; then
   echo ""
   echo "[semgrep_shared-arch] FAILED: shared-structure.yml (naming, layer placement, or construct)"
   echo "The rule message above states the exact fix. Rules enforced:"
@@ -29,7 +29,7 @@ if ! semgrep scan --config .semgrep/shared-structure.yml shared/src --error; the
 fi
 
 echo "Checking for shared pattern redefinitions in consumers..."
-if ! semgrep scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error; then
+if ! "$SEMGREP" scan --config .semgrep/shared-consumers.yml backend/src frontend/app frontend/components frontend/lib --error; then
   echo ""
   echo "[semgrep_shared-arch] FAILED: shared-consumers.yml (type redefined outside shared/)"
   echo "The rule message above states the exact fix."

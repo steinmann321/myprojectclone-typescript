@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if ! command -v gitleaks &> /dev/null; then
-  echo "ERROR: gitleaks is not installed. Install with: brew install gitleaks" >&2
+  echo "ERROR: gitleaks is not installed. Run bash install.sh <name> to set up the environment." >&2
   exit 1
 fi
 

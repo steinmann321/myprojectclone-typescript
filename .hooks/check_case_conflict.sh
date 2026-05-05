@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-python3 - << 'EOF'
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PYTHON="$REPO_ROOT/.venv-precommit/bin/python"
+if [[ ! -x "$PYTHON" ]]; then
+  echo "ERROR: Python venv not found. Run bash install.sh <name> to set up." >&2
+  exit 1
+fi
+
+"$PYTHON" - << 'EOF'
 import subprocess, sys
 
 tracked = subprocess.check_output(['git', 'ls-files']).decode().splitlines()
