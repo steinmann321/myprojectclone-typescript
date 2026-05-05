@@ -74,6 +74,7 @@ if [[ "${_INNER_TEST:-}" == "1" ]]; then
   echo ""
   echo "=== Phase 3: installed tools ==="
 
+  check "python3 installed by install.sh" command -v python3
   check "bun in PATH"                 command -v bun
   check "semgrep binary in venv"      test -x .venv-precommit/bin/semgrep
   check "semgrep --version exits 0"   .venv-precommit/bin/semgrep --version
@@ -111,6 +112,15 @@ if [[ "${_INNER_TEST:-}" == "1" ]]; then
   check "check_yaml.sh exits 0 with empty stage" bash .hooks/check_yaml.sh
   check "check_json.sh exits 0 with empty stage" bash .hooks/check_json.sh
   check "check_toml.sh exits 0 with empty stage" bash .hooks/check_toml.sh
+
+  # ── Phase 7: database + Playwright ────────────────────────────────────────
+  echo ""
+  echo "=== Phase 7: database + Playwright ==="
+
+  check "backend/.env created"              test -f backend/.env
+  check "DATABASE_URL in backend/.env"      grep -q "DATABASE_URL" backend/.env
+  check "Prisma DB file exists"             test -f backend/prisma/data/dev.db
+  check "Playwright browser cache present"  test -d "$HOME/.cache/ms-playwright"
 
   # ── Summary ───────────────────────────────────────────────────────────────
   echo ""
@@ -153,8 +163,9 @@ docker run --rm \
     export DEBIAN_FRONTEND=noninteractive
     echo "--- installing base packages ---"
     apt-get update -qq
+    # Intentionally omit python3/python3-venv — install.sh must install them
     apt-get install -y --no-install-recommends \
-      curl git python3 python3-venv unzip ca-certificates >/dev/null 2>&1
+      curl git unzip ca-certificates >/dev/null 2>&1
 
     git config --global user.email "ci@test.local"
     git config --global user.name "CI"

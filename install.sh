@@ -54,16 +54,23 @@ if ! command -v bun &>/dev/null; then
 fi
 echo "    bun $(bun --version)"
 
-# ── Step 2: Verify python3 is available ──────────────────────────────────────
+# ── Step 2: Install python3 (if missing) ─────────────────────────────────────
 echo "==> Checking python3 ..."
 if ! command -v python3 &>/dev/null; then
-  echo "ERROR: python3 is required but not found." >&2
+  echo "    python3 not found — installing ..."
   if [[ "$OS" == "Darwin" ]]; then
-    echo "       Install it with: brew install python3" >&2
+    brew install python3
+  elif command -v apt-get &>/dev/null; then
+    if [[ $EUID -eq 0 ]]; then
+      apt-get install -y python3 python3-venv
+    else
+      sudo apt-get install -y python3 python3-venv
+    fi
   else
-    echo "       Install it with: sudo apt-get install python3 python3-venv" >&2
+    echo "ERROR: python3 not found and no supported package manager (brew/apt-get) available." >&2
+    echo "       Install python3 manually and re-run." >&2
+    exit 1
   fi
-  exit 1
 fi
 echo "    $(python3 --version)"
 
@@ -211,7 +218,27 @@ echo ""
 echo "==> Running bun install ..."
 bun install
 
-# ── Step 8: Wire git hooks via pre-commit ────────────────────────────────────
+# ── Step 8: Set up database ──────────────────────────────────────────────────
+echo ""
+echo "==> Setting up database ..."
+if [[ ! -f backend/.env ]]; then
+  printf 'DATABASE_URL="file:./data/dev.db"\n' > backend/.env
+  echo "    Created backend/.env (DATABASE_URL=file:./data/dev.db)"
+fi
+mkdir -p backend/prisma/data
+bun run --cwd backend prisma migrate deploy
+echo "    Database ready."
+
+# ── Step 9: Install Playwright browsers ──────────────────────────────────────
+echo ""
+echo "==> Installing Playwright browsers ..."
+if [[ "$OS" == "Darwin" ]]; then
+  bunx playwright install
+else
+  bunx playwright install --with-deps
+fi
+
+# ── Step 10: Wire git hooks via pre-commit ───────────────────────────────────
 echo ""
 echo "==> Installing pre-commit hooks ..."
 .venv-precommit/bin/pre-commit install
