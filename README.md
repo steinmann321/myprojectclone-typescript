@@ -32,5 +32,5 @@ Run / stop dev services:
 
 ## Docs
 
-- QUICKSTART.md
-- docs/pre-commit-hooks.md
+- [Quickstart](./QUICKSTART.md)
+- [Pre-commit hook quality framework](./docs/pre-commit-hooks.md)
