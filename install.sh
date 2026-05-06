@@ -232,11 +232,15 @@ echo "    Database ready."
 
 # ── Step 9: Install Playwright browsers ──────────────────────────────────────
 echo ""
-echo "==> Installing Playwright browsers ..."
-if [[ "$OS" == "Darwin" ]]; then
-  bunx playwright install
+echo "==> Installing Playwright browsers (Chromium only) ..."
+if [[ -d e2e ]]; then
+  if [[ "$OS" == "Darwin" ]]; then
+    (cd e2e && bunx playwright install chromium)
+  else
+    (cd e2e && bunx playwright install chromium --with-deps)
+  fi
 else
-  bunx playwright install --with-deps
+  echo "    e2e/ directory not found; skipping Playwright install."
 fi
 
 # ── Step 10: Initialize fresh git repository ─────────────────────────────────
