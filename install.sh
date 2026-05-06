@@ -173,7 +173,7 @@ echo "==> Renaming project files ..."
 CHANGED=0
 while IFS= read -r f; do
   if grep -qF "$TEMPLATE_NAME" "$f" 2>/dev/null; then
-    sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
     echo "  updated: $f"
     (( CHANGED++ )) || true
   fi
@@ -187,7 +187,7 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
   # Markdown H1 headings
   while IFS= read -r f; do
     [[ "$f" == *.md ]] || continue
-    sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
   done < <(find_files)
 
   # Frontend page title and description (layout.tsx)
@@ -206,7 +206,7 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
     backend/src/health/health.controller.spec.ts
   do
     [[ -f "$f" ]] || continue
-    sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
   done
 fi
 
