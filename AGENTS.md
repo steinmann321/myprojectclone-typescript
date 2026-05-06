@@ -23,7 +23,7 @@ bun run build     # production build
 
 ## Pre-commit hooks
 
-Every `git commit` runs a strict 10-phase pipeline (`fail_fast: true`).
+Every `git commit` runs a strict 10-phase **quality framework** (`fail_fast: true`).
 
 **`git commit --no-verify` is never used** unless the user explicitly confirms it in the current conversation. When used, the commit message must clearly state that hooks were bypassed and why.
 

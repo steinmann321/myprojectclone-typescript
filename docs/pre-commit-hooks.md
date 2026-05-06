@@ -15,7 +15,7 @@ Bun monorepo: NestJS backend + Next.js frontend + Prisma (SQLite) + Zod schemas 
 
 ## Pre-commit hooks
 
-Every `git commit` runs a 10-phase pipeline (`fail_fast: true`). Fix the code, not the threshold — no quality rule may be lowered to make a check pass.
+Every `git commit` runs a 10-phase **quality framework** (`fail_fast: true`). Fix the code, not the threshold — no quality rule may be lowered to make a check pass.
 
 | Phase | Name | Key threshold |
 |-------|------|---------------|
@@ -153,7 +153,7 @@ dependency-cruiser enforces layer boundaries and blocks circular imports across 
 
 ### Phase 8 — Build
 
-Production build must succeed cleanly for both packages. Running build before tests means RSC boundary errors and compile failures abort the pipeline before the expensive coverage run. The Prisma client generated here is reused by Phase 9 — no regeneration needed.
+Production build must succeed cleanly for both packages. Running build before tests means RSC boundary errors and compile failures abort the pre-commit run before the expensive coverage step. The Prisma client generated here is reused by Phase 9 — no regeneration needed.
 
 | Hook ID | Implementation |
 |---------|---------------|
@@ -187,12 +187,15 @@ Playwright (Chromium) runs against both servers, which are auto-started if not a
 ## Developer commands
 
 ```bash
-./setup.sh                                   # macOS: one-time setup (tools, env, db, hooks, initial commit)
-./verify.sh                                  # re-verify environment at any time after setup
-pre-commit run --all-files                   # run full hook pipeline manually
-pre-commit run <hook-id>                     # run single hook by ID
-bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint issues
+.venv-precommit/bin/pre-commit run --all-files  # re-verify full quality framework
 ```
+
+---
+
+## Docs
+
+- [Pre-commit hook quality framework](./pre-commit-hooks.md)
+- [Quickstart](../QUICKSTART.md)
 
 ---
 
