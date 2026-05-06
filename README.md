@@ -35,40 +35,26 @@ The project ships with an `install.sh` script that:
 
 The script supports both **local** usage and **remote** bootstrap via `curl`.
 
-### 1.1. Choose your project name
+### 1.1. Project name
 
-Pick the **display name** you want to see in docs and UI, for example:
+Choose any project name you want to see in docs and UI, and pass it as the last argument to the installer.
 
-- `"Customer Portal"`
-- `"MW SSA App"`
-- `"Acme Analytics"`
-
-From this, `install.sh` derives a **slug** by:
-
-- Lowercasing
-- Replacing spaces with `-`
-- Keeping only `[a-z0-9-]`
-- Collapsing repeated `-`
-- Trimming leading/trailing `-`
-
-Examples:
-
-- `"MW SSA App"` → `mw-ssa-app`
-- `"Customer Portal"` → `customer-portal`
-
-The slug is used for package names and internal identifiers; the original string is kept as the human-facing display name.
-
-If the slug would be empty (e.g. name contains no letters/digits) the script aborts with an error.
+You’ll plug that name into the `curl | bash` command below.
 
 ### 1.2. Remote install via curl
 
-If you host this template somewhere (e.g. GitHub) and want a **single command** bootstrap, you can pipe the script directly into `bash` and pass the project name via `-s --`:
+If you host this template somewhere (e.g. GitLab) and want a **single command** bootstrap, you can pipe the script directly into `bash` and pass the project name via `-s --`.
+
+For this repository on GitLab, a typical URL would be:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/<rev>/install.sh | bash -s -- "My Project Name"
+curl -fsSL "https://gitlab.maibornwolff.de/department-iss/applications/team-c/bea/templates/myprojectclone-typescript/-/raw/<branch>/install.sh" \
+  | bash -s -- "My Project Name"
 ```
 
-This behaves exactly like the local invocation, just without cloning first. Typically you would:
+Replace `<branch>` with the branch, tag, or commit you want to use (e.g. `main` or a release tag).
+
+This behaves exactly like running `install.sh` inside the project directory, just without cloning first. Typically you would:
 
 1. Create a new empty directory
 2. `cd` into it
@@ -80,10 +66,11 @@ Adapt the URL to where you host `install.sh`.
 
 ## 2. What install.sh guarantees
 
-After a successful run of the installer, for example:
+After a successful run of the installer (whether you invoked `install.sh` locally or via `curl | bash`), for example:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/<rev>/install.sh | bash -s -- "My Project Name"
+curl -fsSL "https://gitlab.maibornwolff.de/department-iss/applications/team-c/bea/templates/myprojectclone-typescript/-/raw/<branch>/install.sh" \
+  | bash -s -- "My Project Name"
 ```
 
 you can rely on the following guarantees:
