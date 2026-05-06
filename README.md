@@ -17,6 +17,15 @@ For a detailed description of the **pre-commit pipeline and quality gates**, see
 
 ## 1. One-time installation & rebranding
 
+Before running the installer, ensure your machine has:
+
+- A supported OS: **macOS** (with Homebrew) or **Ubuntu/Debian Linux** (with `apt-get`)
+- Basic CLI tools: `bash`, `curl`, `git`, `sed`, `tar`, `find`, `grep`
+- On Linux: ability to run `apt-get` (via `sudo` or as root)
+- On macOS: `brew` available in `PATH`
+
+Everything else (Bun, Python venv, pre-commit tooling, security scanners, Playwright, etc.) is handled by the script.
+
 The project ships with an `install.sh` script that:
 
 1. Renames the template (`myprojectclone-typescript`) to your own project name
@@ -51,46 +60,7 @@ The slug is used for package names and internal identifiers; the original string
 
 If the slug would be empty (e.g. name contains no letters/digits) the script aborts with an error.
 
-### 1.2. Local install (recommended when you have the repo checked out)
-
-From the repo root:
-
-```bash
-bash install.sh "My Project Name"
-```
-
-What it does:
-
-1. **Bun**
-   - Installs bun if missing
-   - Ensures `bun` is in `PATH`
-
-2. **Python + venv for pre-commit**
-   - Installs `python3` if missing (via `brew` on macOS, `apt-get` on Linux)
-   - Creates `.venv-precommit/`
-   - Installs `pre-commit`, `semgrep`, and `pyyaml` into that venv
-
-3. **Security tooling**
-   - Installs `gitleaks` (via `brew` on macOS, GitHub release on Linux)
-   - Installs `osv-scanner` (via `brew` or GitHub release)
-   - Installs `trivy` (via `brew` or the official install script)
-
-4. **Project rename**
-   - Replaces all occurrences of `myprojectclone-typescript` with the slug in relevant files (`*.ts`, `*.tsx`, `*.json`, `*.md`, `*.yml`, `*.sh`), excluding `node_modules`, `.venv-precommit`, and `bun.lock`
-   - Updates headings and user-facing strings to use the display name where appropriate (e.g. README title, frontend layout metadata, seed messages), without forcing the slug into UI text
-
-5. **Dependencies + DB + Playwright**
-   - Runs `bun install`
-   - Ensures `backend/.env` exists with a `DATABASE_URL` for SQLite and prepares `backend/prisma/data/dev.db`
-   - Runs Prisma `generate` + `migrate deploy`
-   - Installs Playwright browsers (with `--with-deps` on Linux)
-
-6. **Git hooks**
-   - Installs the `pre-commit` hook via `.venv-precommit/bin/pre-commit install`
-
-After this, you have a fully rebranded, ready-to-develop monorepo.
-
-### 1.3. Remote install via curl
+### 1.2. Remote install via curl
 
 If you host this template somewhere (e.g. GitHub) and want a **single command** bootstrap, you can pipe the script directly into `bash` and pass the project name via `-s --`:
 
@@ -110,10 +80,10 @@ Adapt the URL to where you host `install.sh`.
 
 ## 2. What install.sh guarantees
 
-After a successful run of:
+After a successful run of the installer, for example:
 
 ```bash
-bash install.sh "My Project Name"
+curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/<rev>/install.sh | bash -s -- "My Project Name"
 ```
 
 you can rely on the following guarantees:
