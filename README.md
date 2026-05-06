@@ -1,5 +1,9 @@
 # myprojectclone-typescript
 
+## Important!
+
+Replace "Your Project Name" with your desired project name!
+
 ## Quickstart
 
 ```bash
