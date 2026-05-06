@@ -239,11 +239,30 @@ else
   bunx playwright install --with-deps
 fi
 
-# ── Step 10: Wire git hooks via pre-commit ───────────────────────────────────
+# ── Step 10: Initialize fresh git repository ─────────────────────────────────
+echo ""
+echo "==> Initializing fresh git repository (main) ..."
+if command -v git &>/dev/null; then
+  if [[ -d .git ]]; then
+    rm -rf .git
+  fi
+  if git init --initial-branch=main >/dev/null 2>&1; then
+    :
+  else
+    git init >/dev/null 2>&1
+    git checkout -b main >/dev/null 2>&1 || true
+  fi
+  git add -A
+  git commit -m "chore: initial project scaffolding" >/dev/null 2>&1 || true
+else
+  echo "    git not found; skipping git reinitialisation."
+fi
+
+# ── Step 11: Wire git hooks via pre-commit ───────────────────────────────────
 echo ""
 echo "==> Installing pre-commit hooks ..."
 .venv-precommit/bin/pre-commit install
 
 echo ""
 echo "Done. Project renamed to '${DISPLAY}' (slug: ${SLUG})."
-echo "All tools are installed and git hooks are wired."
+echo "All tools are installed, git is initialised, and hooks are wired."
