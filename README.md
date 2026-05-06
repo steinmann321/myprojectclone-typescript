@@ -19,18 +19,21 @@ OR
 ## Copy & paste into your agent
 
 ```md
-Setup (from empty directory):
-- curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
-    | bash -s -- "Your Project Name"
+Set up this project by following these steps in order:
 
-Verify before coding:
-- bun run test
-- bun run test:e2e
-- .venv-precommit/bin/pre-commit run --all-files
+1. Run the install script (replace "Your Project Name" with your actual project name):
+   curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
+       | bash -s -- "Your Project Name"
 
-Run / stop dev services:
-- ./run.sh
-- ./stop.sh
+2. Verify the setup. Run all three commands and fix any errors before proceeding:
+   bun run test
+   bun run test:e2e
+   .venv-precommit/bin/pre-commit run --all-files
+
+3. Start the dev stack and confirm everything works:
+   ./run.sh
+
+4. If anything fails, fix it before continuing.
 ```
 
 ---
