@@ -5,11 +5,9 @@
 ## Quickstart
 
 ```bash
-curl -fsSL "https://gitlab.maibornwolff.de/department-iss/applications/team-c/bea/templates/myprojectclone-typescript/-/raw/<branch>/install.sh" \
+curl -fsSL "https://gitlab.maibornwolff.de/department-iss/applications/team-c/bea/templates/myprojectclone-typescript/-/raw/main/install.sh" \
   | bash -s -- "Your Project Name"
 ```
-
-Replace `<branch>` with the branch, tag, or commit you want to use.
 
 ---
 
