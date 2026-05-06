@@ -7,11 +7,6 @@ Bun monorepo: Next.js frontend (:3500) + NestJS/Fastify backend (:3501) + Prisma
 ```bash
 ./run.sh          # start backend + frontend detached (logs to .pids/*.log)
 ./stop.sh         # stop both
-bun run dev       # start both attached with watch
-bun run test      # unit/integration tests (vitest — backend, frontend, shared)
-bun run test:e2e  # Playwright e2e tests (auto-starts servers)
-bun run typecheck # typecheck all packages
-bun run build     # production build
 ```
 
 ## Structure
@@ -23,7 +18,7 @@ bun run build     # production build
 
 ## Pre-commit hooks
 
-Every `git commit` runs a strict 10-phase **quality framework** (`fail_fast: true`).
+Every `git commit` runs a strict 10-phase **quality framework**.
 
 **`git commit --no-verify` is never used** unless the user explicitly confirms it in the current conversation. When used, the commit message must clearly state that hooks were bypassed and why.
 

@@ -18,13 +18,8 @@ The repository is a Bun workspace with four packages:
 ## 2. First commands you actually need
 
 ```bash
-bun run dev       # start backend + frontend together in watch mode
-bun run test      # unit/integration tests (backend, frontend, shared)
-bun run test:e2e  # Playwright e2e tests (auto‑starts servers)
-bun run typecheck # typecheck all packages
-bun run build     # production build
-./run.sh          # start backend + frontend detached, logs to .pids/*.log
-./stop.sh         # stop both
+./run.sh   # start backend + frontend detached, logs to .pids/*.log
+./stop.sh  # stop both
 ```
 
 For detailed information about the hook phases and thresholds, see:
