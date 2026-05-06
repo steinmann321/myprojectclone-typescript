@@ -26,8 +26,11 @@ Verify before coding:
 Run / stop dev services:
 - ./run.sh
 - ./stop.sh
-
-Rules:
-- do not relax quality thresholds
-- do not use `git commit --no-verify` unless explicitly requested
 ```
+
+---
+
+## Docs
+
+- QUICKSTART.md
+- docs/pre-commit-hooks.md
