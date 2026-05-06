@@ -1,7 +1,5 @@
 # Quickstart
 
-Assumes `install.sh` has already been run as described in `README.md`.
-
 ---
 
 ## 1. Architecture at a glance
@@ -15,13 +13,9 @@ The repository is a Bun workspace with four packages:
 | `shared/`   | `@<slug>/shared` — Zod schemas + inferred TS types (no build) | —    |
 | `e2e/`      | Playwright end‑to‑end tests (Chromium)                       | —    |
 
-> For agent‑specific conventions and guardrails (what tools to run, how to respect hooks, etc.), see **`AGENTS.md`**.
-
 ---
 
 ## 2. First commands you actually need
-
-From the repo root:
 
 ```bash
 bun run dev       # start backend + frontend together in watch mode
@@ -29,24 +23,13 @@ bun run test      # unit/integration tests (backend, frontend, shared)
 bun run test:e2e  # Playwright e2e tests (auto‑starts servers)
 bun run typecheck # typecheck all packages
 bun run build     # production build
-```
-
-Scripts:
-
-```bash
-./run.sh   # start backend + frontend detached, logs to .pids/*.log
-./stop.sh  # stop both
-```
-
-The pre‑commit hook runs automatically on `git commit`. To run the full set of pre‑commit checks manually:
-
-```bash
-.venv-precommit/bin/pre-commit run --all-files
+./run.sh          # start backend + frontend detached, logs to .pids/*.log
+./stop.sh         # stop both
 ```
 
 For detailed information about the hook phases and thresholds, see:
 
-- `docs/pre-commit-hooks.md` (**Pre‑commit hook quality framework**)
+- [Pre‑commit hook quality framework](./docs/pre-commit-hooks.md)
 
 ---
 
@@ -58,12 +41,6 @@ Out of the box the backend uses **SQLite** via Prisma for convenience:
   - Default: `DATABASE_URL="file:./data/dev.db"`
 - Schema: `backend/prisma/schema.prisma`
 - Database file: `backend/prisma/data/dev.db`
-
-This is ideal for:
-
-- Local development
-- CI
-- Disposable environments
 
 For any serious deployment you usually want a real database (e.g. **PostgreSQL**). Typical migration steps:
 
@@ -79,10 +56,6 @@ For any serious deployment you usually want a real database (e.g. **PostgreSQL**
    ```bash
    bun run --cwd backend prisma migrate deploy
    ```
-
-4. Update your runtime environment (Docker/Kubernetes, cloud service) to provide the same `DATABASE_URL`.
-
-> The Prisma schema is the single source of truth. All changes should go through `backend/prisma/schema.prisma` + migrations.
 
 ---
 
@@ -130,14 +103,3 @@ Key files:
 3. Optionally tweak shadcn style/base color in `frontend/components.json`.
 
 ---
-
-## 5. Working with coding agents / LLMs
-
-If you use this template as a target for coding agents (e.g. Claude, ChatGPT, internal tools), please read **`AGENTS.md`**:
-
-- Explains the monorepo layout in agent‑friendly terms.
-- Documents the strict pre‑commit quality framework.
-- Clarifies expectations: no lowering of thresholds, no default `--no-verify`, prefer fixing root causes.
-- Lists the core dev commands and how to reproduce CI locally.
-
-`AGENTS.md` is the right place to point an LLM at for “how should I behave in this repo?”; this **Quickstart** is meant as a human‑oriented orientation plus a quick reference for architecture, theming, and the database story.
