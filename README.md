@@ -14,8 +14,9 @@ curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typesc
 ## Copy & paste into your agent
 
 ```md
-Setup (from repo root):
-- bash install.sh "Your Project Name"
+Setup (from empty directory):
+- curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
+    | bash -s -- "Your Project Name"
 
 Verify before coding:
 - bun run test
