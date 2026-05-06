@@ -3,7 +3,7 @@
 Bun monorepo template with:
 
 - **backend/** — NestJS + Fastify + Prisma (SQLite)
-- **frontend/** — Next.js 15 App Router + Tailwind CSS
+- **frontend/** — Next.js 15 App Router + Tailwind CSS + shadcn/ui-based components
 - **shared/** — Zod schemas + inferred TS types (no build step)
 - **e2e/** — Playwright end-to-end tests
 
