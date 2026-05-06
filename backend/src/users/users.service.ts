@@ -11,12 +11,14 @@ export class UsersService {
 
   async getUsers(): Promise<User[]> {
     const rows = await this.prisma.user.findMany({ orderBy: { createdAt: "asc" } });
-    return rows.map((r) => ({
-      id: r.id,
-      email: r.email,
-      name: r.name,
-      role: UserRoleSchema.parse(r.role),
-      createdAt: r.createdAt.toISOString(),
-    }));
+    return rows.map(
+      (r: { id: string; email: string; name: string; role: string; createdAt: Date }) => ({
+        id: r.id,
+        email: r.email,
+        name: r.name,
+        role: UserRoleSchema.parse(r.role),
+        createdAt: r.createdAt.toISOString(),
+      })
+    );
   }
 }

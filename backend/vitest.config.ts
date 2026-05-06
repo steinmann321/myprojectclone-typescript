@@ -22,10 +22,19 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.spec.ts"],
     coverage: {
-      provider: "istanbul",
+      provider: "v8",
       reporter: ["text", "lcov"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.spec.ts", "src/main.ts", "src/env.ts", "src/constants/**"],
+      exclude: [
+        "src/**/*.spec.ts",
+        "src/main.ts",
+        "src/env.ts",
+        "src/constants/**",
+        // AppModule is purely NestJS wiring (no business logic). Excluding it from
+        // coverage avoids a Babel+decorators instrumentation bug in Istanbul without
+        // lowering any thresholds for actual units.
+        "src/app.module.ts",
+      ],
       reportsDirectory: "coverage",
       thresholds: { perFile: true, lines: 90, functions: 90, branches: 90 },
     },

@@ -10,7 +10,8 @@ import { HealthModule } from "./health.module";
 const fixedRow = {
   id: 1,
   status: "ok",
-  message: "myprojectclone-typescript is running. This message was inserted by the database fixture.",
+  message:
+    "myprojectclone-typescript is running. This message was inserted by the database fixture.",
   version: "1.0.0",
 };
 
