@@ -173,7 +173,7 @@ echo "==> Renaming project files ..."
 CHANGED=0
 while IFS= read -r f; do
   if grep -qF "$TEMPLATE_NAME" "$f" 2>/dev/null; then
-    sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
     echo "  updated: $f"
     (( CHANGED++ )) || true
   fi
@@ -187,7 +187,7 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
   # Markdown H1 headings
   while IFS= read -r f; do
     [[ "$f" == *.md ]] || continue
-    sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
   done < <(find_files)
 
   # Frontend page title and description (layout.tsx)
@@ -206,7 +206,7 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
     backend/src/health/health.controller.spec.ts
   do
     [[ -f "$f" ]] || continue
-    sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
   done
 fi
 
@@ -232,11 +232,15 @@ echo "    Database ready."
 
 # ── Step 9: Install Playwright browsers ──────────────────────────────────────
 echo ""
-echo "==> Installing Playwright browsers ..."
-if [[ "$OS" == "Darwin" ]]; then
-  bunx playwright install
+echo "==> Installing Playwright browsers (Chromium only) ..."
+if [[ -d e2e ]]; then
+  if [[ "$OS" == "Darwin" ]]; then
+    (cd e2e && bunx playwright install chromium)
+  else
+    (cd e2e && bunx playwright install chromium --with-deps)
+  fi
 else
-  bunx playwright install --with-deps
+  echo "    e2e/ directory not found; skipping Playwright install."
 fi
 
 # ── Step 10: Initialize fresh git repository ─────────────────────────────────

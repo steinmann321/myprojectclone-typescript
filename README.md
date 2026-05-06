@@ -1,6 +1,8 @@
 # myprojectclone-typescript
 
----
+## Important!
+
+Replace "Your Project Name" with your desired project name!
 
 ## Quickstart
 
@@ -8,6 +10,9 @@
 curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
   | bash -s -- "Your Project Name"
 ```
+---
+
+OR
 
 ---
 
