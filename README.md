@@ -5,8 +5,7 @@
 ## Quickstart
 
 ```bash
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  -fsSL "https://gitlab.maibornwolff.de/department-iss/applications/team-c/bea/templates/myprojectclone-typescript/-/raw/main/install.sh" \
+curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
   | bash -s -- "Your Project Name"
 ```
 
@@ -34,12 +33,6 @@ Run / stop dev services:
 
 - [Quickstart](./QUICKSTART.md)
 - [Pre-commit hook quality framework](./docs/pre-commit-hooks.md)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
 ## Suggestions for a good README
 
