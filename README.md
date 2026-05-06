@@ -1,228 +1,201 @@
 # myprojectclone-typescript
 
-Bun monorepo: NestJS backend + Next.js frontend + Prisma (SQLite) + Zod schemas in shared/.
+Bun monorepo template with:
 
-## Architecture
+- **backend/** — NestJS + Fastify + Prisma (SQLite)
+- **frontend/** — Next.js 15 App Router + Tailwind CSS
+- **shared/** — Zod schemas + inferred TS types (no build step)
+- **e2e/** — Playwright end-to-end tests
 
-| Package | Description | Port |
-|---------|-------------|------|
-| `backend/` | NestJS + Fastify HTTP server, Prisma ORM (SQLite) | :3501 |
-| `frontend/` | Next.js 15 App Router, Tailwind CSS | :3500 |
-| `shared/` | `@myprojectclone-typescript/shared` — Zod schemas + inferred TS types, no build step | — |
-| `e2e/` | Playwright tests (Chromium), auto-starts both servers | — |
+This README focuses on **installing** the template and **rebranding** it to your own project.
 
----
+For a detailed description of the **pre-commit pipeline and quality gates**, see:
 
-## Pre-commit hooks
-
-Every `git commit` runs a 10-phase pipeline (`fail_fast: true`). Fix the code, not the threshold — no quality rule may be lowered to make a check pass.
-
-| Phase | Name | Key threshold |
-|-------|------|---------------|
-| 1 | Safety & Syntax | — |
-| 2 | Formatting & Schema | — |
-| 3 | Dead code | — |
-| 4 | Vulnerability scan | ≥ moderate (audit), MEDIUM + HIGH + CRITICAL (trivy) |
-| 5 | Static analysis | ≤ 400 lines (shared ≤ 200), no magic numbers/strings, no security violations |
-| 6 | Type safety | 100% type coverage |
-| 7 | Module architecture | no circular deps, layer rules, 0% duplication |
-| 8 | Build | must compile |
-| 9 | Tests | ≥ 90% lines, functions, branches (vitest + Istanbul) |
-| 10 | E2E | all tests pass |
+- [Pre-commit hook pipeline](./docs/pre-commit-hooks.md)
 
 ---
 
-### Phase 1 — Safety & Syntax
+## 1. One-time installation & rebranding
 
-Validates file syntax, blocks merge-conflict markers and direct commits to `main`, bans TODO/FIXME/HACK/XXX comment markers (open a tracked issue instead), and scans for secrets.
+The project ships with an `install.sh` script that:
 
-> **Python requirements:** `check-yaml` needs PyYAML (`pip3 install pyyaml`). `check-toml` uses `tomllib` from the Python standard library, which requires **Python ≥ 3.11**. `check-case-conflict` requires Python 3. `gitleaks` requires `brew install gitleaks`.
+1. Renames the template (`myprojectclone-typescript`) to your own project name
+2. Installs all required tooling (bun, Python + venv, semgrep, pre-commit, gitleaks, osv-scanner, trivy)
+3. Sets up the database and Playwright browsers
+4. Wires the pre-commit hook that enforces the full quality pipeline
 
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `trailing-whitespace` | pre-commit/pre-commit-hooks v6.0.0 | — |
-| `end-of-file-fixer` | pre-commit/pre-commit-hooks v6.0.0 | — |
-| `check-json` | `.hooks/check_json.sh` | — |
-| `check-yaml` | `.hooks/check_yaml.sh` | — |
-| `check-toml` | `.hooks/check_toml.sh` | — |
-| `check-merge-conflict` | `.hooks/check_merge_conflict.sh` | — |
-| `check-case-conflict` | `.hooks/check_case_conflict.sh` | — |
-| `check-no-todos` | `.hooks/check_no_todos.sh` | — |
-| `no-commit-to-branch` | `.hooks/no_commit_to_branch.sh` | — |
-| `gitleaks` | `.hooks/gitleaks.sh` | `.gitleaks.toml` |
+The script supports both **local** usage and **remote** bootstrap via `curl`.
 
----
+### 1.1. Choose your project name
 
-### Phase 2 — Formatting & Schema
+Pick the **display name** you want to see in docs and UI, for example:
 
-Biome enforces formatting, a strict lint ruleset, and the full `a11y` recommended ruleset (`useAltText`, `useButtonType`, `noStaticElementInteractions`, `useKeyWithClickEvents`, and ~20 more) in a single pass across all workspaces. Both Prisma schema hooks run together when `.prisma` files are staged — format is checked before validation so the schema is normalised first. `prisma-migrate-drift` runs on every commit and fails if the Prisma schema has diverged from the existing migrations (i.e. a schema change was made without generating a migration).
+- `"Customer Portal"`
+- `"MW SSA App"`
+- `"Acme Analytics"`
 
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `biome-check` | `.hooks/biome_check.sh` | `biome.json` |
-| `prisma-format` | `.hooks/prisma_format.sh` | — |
-| `prisma-validate` | `.hooks/prisma_validate.sh` | — |
-| `prisma-migrate-drift` | `.hooks/prisma_migrate_drift.sh` | — |
+From this, `install.sh` derives a **slug** by:
 
-Auto-fix: `bunx @biomejs/biome@2.4.12 check --write .`
+- Lowercasing
+- Replacing spaces with `-`
+- Keeping only `[a-z0-9-]`
+- Collapsing repeated `-`
+- Trimming leading/trailing `-`
 
----
+Examples:
 
-### Phase 3 — Dead code
+- `"MW SSA App"` → `mw-ssa-app`
+- `"Customer Portal"` → `customer-portal`
 
-Knip scans all four workspaces for unused files, exports, and dependencies.
+The slug is used for package names and internal identifiers; the original string is kept as the human-facing display name.
 
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `knip-all` | `.hooks/knip.sh` | `knip.config.ts` |
+If the slug would be empty (e.g. name contains no letters/digits) the script aborts with an error.
 
----
+### 1.2. Local install (recommended when you have the repo checked out)
 
-### Phase 4 — Vulnerability scan
-
-Lockfile integrity and license compliance are checked first; then three independent scanners check every workspace for known CVEs and advisory database matches.
-
-> **Tool requirements:** `osv-scan` needs `brew install osv-scanner`. The four `trivy` hooks need `brew install trivy`.
-
-| Hook ID | Implementation | Threshold |
-|---------|---------------|-----------|
-| `check-lockfile` | `.hooks/check_lockfile.sh` | bun.lock in sync with package.json |
-| `license-check` | `.hooks/license_check.sh` | no copyleft (GPL/AGPL/LGPL/MPL…) |
-| `backend-npm-audit` | `.hooks/npm_audit_backend.sh` | ≥ moderate |
-| `frontend-npm-audit` | `.hooks/npm_audit_frontend.sh` | ≥ moderate |
-| `e2e-npm-audit` | `.hooks/npm_audit_e2e.sh` | ≥ moderate |
-| `shared-npm-audit` | `.hooks/npm_audit_shared.sh` | ≥ moderate |
-| `osv-scan` | `.hooks/osv_scan.sh` | any GHSA/NVD match |
-| `backend-trivy` | `.hooks/trivy_audit_backend.sh` | MEDIUM + HIGH + CRITICAL |
-| `frontend-trivy` | `.hooks/trivy_audit_frontend.sh` | MEDIUM + HIGH + CRITICAL |
-| `e2e-trivy` | `.hooks/trivy_audit_e2e.sh` | MEDIUM + HIGH + CRITICAL |
-| `shared-trivy` | `.hooks/trivy_audit_shared.sh` | MEDIUM + HIGH + CRITICAL |
-
----
-
-### Phase 5 — Static analysis
-
-File-size limits, configuration exhaustiveness, and pattern enforcement run together. Semgrep enforces no inline magic numbers/strings across **all** TypeScript files, including test files — test code is held to the same standard as production code. Backend rules additionally require `@Post()` handlers to declare `@HttpCode(HTTP_STATUS.CREATED)` and `@Controller()` to carry a version prefix (e.g. `"v1"`). The ts-rest ruleset enforces contract discipline in the backend: raw NestJS HTTP method decorators (`@Get`/`@Post` etc.) are forbidden in controllers — `@TsRestHandler` owns routing; `TsRestModule.register()` must explicitly set `validateRequestBody: true`, `validateRequestQuery: true`, and `validateResponses: true` (the last defaults to `false` — a silent security gap). `contract-completeness` cross-checks every route key in `shared/src/contracts/api.ts` against `@TsRestHandler` implementations in all controller files — no orphaned routes are allowed. Security rules ban Prisma raw SQL injection vectors and, in the frontend, dangerous Node.js built-ins (`node:net`, `node:os`, `node:dgram`, `node:worker_threads`). `eslint-promises` performs type-aware floating-promise detection that Biome cannot provide.
-
-> **Tool requirements:** The six `semgrep-*` hooks need semgrep: `pip install semgrep`. `eslint-promises` uses ESLint installed via `bun install` — no separate setup required.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `max-lines-all` | `.hooks/max-lines_all.sh` | thresholds in script (≤ 400 prod/test/e2e, ≤ 200 shared) |
-| `check-env-exhaustiveness` | `.hooks/check_env_exhaustiveness.sh` | — |
-| `semgrep-backend` | `.hooks/semgrep_backend.sh` | `.semgrep/backend.yml`, `.semgrep/ts-rest.yml` |
-| `semgrep-frontend` | `.hooks/semgrep_frontend.sh` | `.semgrep/frontend.yml`, `.semgrep/frontend-testid.yml` |
-| `semgrep-e2e` | `.hooks/semgrep_e2e.sh` | `.semgrep/e2e.yml` |
-| `semgrep-shared-arch` | `.hooks/semgrep_shared-arch.sh` | `.semgrep/shared-structure.yml`, `.semgrep/shared-consumers.yml` |
-| `semgrep-security` | `.hooks/semgrep_security.sh` | `.semgrep/security.yml` |
-| `semgrep-arch` | `.hooks/semgrep_arch.sh` | `.semgrep/arch.yml` |
-| `contract-completeness` | `.hooks/check-contract-completeness.sh` | — |
-| `eslint-promises` | `.hooks/eslint_promises.sh` | `eslint.promises.config.mjs` |
-| `bypass-directives` | `.hooks/check-bypass-directives.sh` | — |
-| `frontend-stylelint` | `.hooks/stylelint.sh` | `frontend/.stylelintrc.json` |
-
----
-
-### Phase 6 — Type safety
-
-TypeScript compiler and `type-coverage` run across all four packages; 100% means zero untyped nodes.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `type-check-all` | `.hooks/type_check_all.sh` | each package's `tsconfig.json` (extends `tsconfig.base.json`) |
-| `backend-type-coverage` | `.hooks/type-coverage_backend.sh` | — |
-| `frontend-type-coverage` | `.hooks/type-coverage_frontend.sh` | — |
-| `e2e-type-coverage` | `.hooks/type-coverage_e2e.sh` | — |
-| `shared-type-coverage` | `.hooks/type-coverage_shared.sh` | — |
-
----
-
-### Phase 7 — Module architecture
-
-dependency-cruiser enforces layer boundaries and blocks circular imports across all four workspaces. The backend config uses dep-cruiser's group-capture feature (`$1`) to enforce NestJS feature module encapsulation without enumerating feature names: any cross-feature import must go through the target feature's `index.ts` barrel — internal files are unreachable from outside the feature. This rule and the generic `prisma-no-feature-imports` rule apply automatically to every feature module added in the future. jscpd scans all source directories for duplicate code with zero tolerance; extract duplicated logic into a shared utility.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `frontend-depcruise` | `.hooks/depcruise.sh` | `frontend/.dependency-cruiser.cjs` |
-| `backend-depcruise` | `.hooks/depcruise_backend.sh` | `backend/.dependency-cruiser.cjs` |
-| `shared-depcruise` | `.hooks/depcruise_shared.sh` | `shared/.dependency-cruiser.cjs` |
-| `e2e-depcruise` | `.hooks/depcruise_e2e.sh` | `e2e/.dependency-cruiser.cjs` |
-| `jscpd-all` | `.hooks/jscpd_all.sh` | `.jscpdrc` |
-
----
-
-### Phase 8 — Build
-
-Production build must succeed cleanly for both packages. Running build before tests means RSC boundary errors and compile failures abort the pipeline before the expensive coverage run. The Prisma client generated here is reused by Phase 9 — no regeneration needed.
-
-| Hook ID | Implementation |
-|---------|---------------|
-| `backend-build` | `.hooks/build_backend.sh` |
-| `frontend-build` | `.hooks/build_frontend.sh` |
-
----
-
-### Phase 9 — Tests
-
-vitest runs with Istanbul coverage. `coverage.include` in each `vitest.config.ts` instruments every source file unconditionally, so untested files appear at 0% and are caught by the 90% threshold on lines, functions, and branches.
-
-| Hook ID | Implementation |
-|---------|---------------|
-| `backend-tests` | `.hooks/test_backend.sh` |
-| `frontend-tests` | `.hooks/test_frontend.sh` |
-| `shared-tests` | `.hooks/test_shared.sh` |
-
----
-
-### Phase 10 — E2E
-
-Playwright (Chromium) runs against both servers, which are auto-started if not already running. After each test, `@axe-core/playwright` performs a full accessibility scan of the page and asserts zero violations — catching dynamic a11y issues that static Biome rules cannot detect.
-
-| Hook ID | Implementation | Config |
-|---------|---------------|--------|
-| `e2e-tests` | `.hooks/e2e_tests.sh` | `e2e/playwright.config.ts` |
-
----
-
-## Developer commands
+From the repo root:
 
 ```bash
-./setup.sh                                   # macOS: one-time setup (tools, env, db, hooks, initial commit)
-./verify.sh                                  # re-verify environment at any time after setup
-pre-commit run --all-files                   # run full hook pipeline manually
-pre-commit run <hook-id>                     # run single hook by ID
-bunx @biomejs/biome@2.4.12 check --write .  # auto-fix formatting + safe lint issues
+bash install.sh "My Project Name"
 ```
+
+What it does:
+
+1. **Bun**
+   - Installs bun if missing
+   - Ensures `bun` is in `PATH`
+
+2. **Python + venv for pre-commit**
+   - Installs `python3` if missing (via `brew` on macOS, `apt-get` on Linux)
+   - Creates `.venv-precommit/`
+   - Installs `pre-commit`, `semgrep`, and `pyyaml` into that venv
+
+3. **Security tooling**
+   - Installs `gitleaks` (via `brew` on macOS, GitHub release on Linux)
+   - Installs `osv-scanner` (via `brew` or GitHub release)
+   - Installs `trivy` (via `brew` or the official install script)
+
+4. **Project rename**
+   - Replaces all occurrences of `myprojectclone-typescript` with the slug in relevant files (`*.ts`, `*.tsx`, `*.json`, `*.md`, `*.yml`, `*.sh`), excluding `node_modules`, `.venv-precommit`, and `bun.lock`
+   - Updates headings and user-facing strings to use the display name where appropriate (e.g. README title, frontend layout metadata, seed messages), without forcing the slug into UI text
+
+5. **Dependencies + DB + Playwright**
+   - Runs `bun install`
+   - Ensures `backend/.env` exists with a `DATABASE_URL` for SQLite and prepares `backend/prisma/data/dev.db`
+   - Runs Prisma `generate` + `migrate deploy`
+   - Installs Playwright browsers (with `--with-deps` on Linux)
+
+6. **Git hooks**
+   - Installs the `pre-commit` hook via `.venv-precommit/bin/pre-commit install`
+
+After this, you have a fully rebranded, ready-to-develop monorepo.
+
+### 1.3. Remote install via curl
+
+If you host this template somewhere (e.g. GitHub) and want a **single command** bootstrap, you can pipe the script directly into `bash` and pass the project name via `-s --`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/<org>/<repo>/<rev>/install.sh | bash -s -- "My Project Name"
+```
+
+This behaves exactly like the local invocation, just without cloning first. Typically you would:
+
+1. Create a new empty directory
+2. `cd` into it
+3. Run the `curl | bash` command above
+
+Adapt the URL to where you host `install.sh`.
 
 ---
 
-## Common failures
+## 2. What install.sh guarantees
 
-| Failure | Fix |
-|---------|-----|
-| `biome-ignore lint:` (blanket) | Use `// biome-ignore lint/category/rule: reason` |
-| `@ts-ignore` / `@ts-expect-error` found | Fix the type error directly; no TypeScript suppression directives are permitted |
-| Coverage below 90% | Add tests until function and line coverage reach ≥ 90% |
-| Knip unused export | Remove it or add it to the public API surface |
-| jscpd duplication | Extract into a shared utility |
-| `noMagicNumbers` / semgrep constants | Move to a `constants/` file — this applies to test files too; place test data in the package's `constants/` directory |
-| `noExplicitAny` | Replace with a specific type or `unknown` |
-| `noReExportAll` | Replace `export * from '…'` with named exports |
-| `backend-no-dto-definitions` | Define in `shared/` and import from `@myprojectclone-typescript/shared` |
-| `no-circular` (depcruise) | Restructure imports to break the cycle |
-| `services-no-controllers` (depcruise) | Remove the controller import from the service |
-| File exceeds line limit | Split into smaller modules |
-| `no-floating-promises` | `await` the call, or prefix with `void` if intentionally fire-and-forget |
-| `no-misused-promises` | Don't pass async callbacks to `forEach`/`map`; use `for...of` with `await` instead |
-| `backend-prisma-raw-unsafe` | Replace `$queryRawUnsafe`/`$executeRawUnsafe` with the `Prisma.sql` tagged template |
-| `backend-prisma-raw-plain-string` | Replace untagged template/string with `Prisma.sql`: `prisma.$queryRaw(Prisma.sql\`...\`)` |
-| `check-env-exhaustiveness`: key in code but not in `.env.example` | Add the variable to `.env.example` with a placeholder value |
-| `check-env-exhaustiveness`: key in `.env.example` but not consumed | Add it to `backend/src/env.ts` or `frontend/lib/env.ts`, or remove from `.env.example` |
-| `backend-post-requires-http-code` | Add `@HttpCode(HTTP_STATUS.CREATED)` decorator to the `@Post()` handler |
-| `backend-controller-requires-version` | Add version string (e.g. `"v1"`) to `@Controller()` — `@Controller("v1")` or `@Controller("v1/resource")` |
-| `check-no-todos`: TODO/FIXME/HACK/XXX marker found | Remove the marker and open a tracked issue instead; do not leave stale comment debt in the codebase |
-| `prisma-migrate-drift`: schema differs from migrations | Run `bunx prisma migrate dev --name <description>` to generate a migration, stage the new files, and re-commit |
-| `contract-completeness`: unimplemented contract route | Add a `@TsRestHandler(contract.<router>.<route>)` handler in the appropriate controller for every route listed |
-| `tsrest-module-requires-validateRequestBody` / `validateRequestQuery` / `validateResponses` | Add all three flags explicitly to `TsRestModule.register({..., validateRequestBody: true, validateRequestQuery: true, validateResponses: true})` — `validateResponses` defaults to `false` |
-| a11y lint violation (`useAltText`, `useButtonType`, etc.) | Fix the inaccessible markup: add `alt` to images, `type` to buttons, keyboard handlers alongside click handlers |
-| axe-core violation in e2e | The component passes static Biome checks but has a dynamic a11y issue; fix the underlying markup |
+After a successful run of:
+
+```bash
+bash install.sh "My Project Name"
+```
+
+you can rely on the following guarantees:
+
+### 2.1. Tools in place
+
+- `bun` is installed and available
+- A local Python venv `.venv-precommit` exists with:
+  - `python` ≥ 3.11
+  - `pre-commit`
+  - `semgrep`
+  - `pyyaml`
+- Security tools are installed and in `PATH`:
+  - `gitleaks`
+  - `osv-scanner`
+  - `trivy`
+
+### 2.2. Project renamed
+
+- All internal references to `myprojectclone-typescript` in code and config are replaced by your slug
+- User-visible names (README title, page titles, seed messages) use your chosen display name
+
+### 2.3. Runtime ready
+
+- `backend/.env` exists with a working `DATABASE_URL`
+- Prisma client is generated and migrations are applied
+- SQLite file `backend/prisma/data/dev.db` exists
+- Playwright browsers are installed into the user cache (e.g. `~/.cache/ms-playwright`)
+
+### 2.4. Git hooks wired
+
+- `.git/hooks/pre-commit` is installed and executable
+- Running `git commit` triggers the complete multi-phase quality pipeline described in [Pre-commit hook pipeline](./docs/pre-commit-hooks.md)
+
+---
+
+## 3. Verifying install.sh in a clean container
+
+This repository includes a helper script to **validate the install process end-to-end in a fresh Ubuntu container** (using Docker; on macOS you typically run Docker through Colima or Docker Desktop):
+
+```bash
+bash test-install.sh
+```
+
+`test-install.sh` will:
+
+1. Archive the working tree (excluding `.git`, `node_modules`, `.venv-precommit`)
+2. Start an `ubuntu:24.04` container
+3. Extract the repo into `/repo` inside the container
+4. Run `install.sh "Test Project"` in `/repo`
+5. Assert that:
+   - All tools (bun, Python venv, semgrep, pre-commit, gitleaks, osv-scanner, trivy) are installed and usable
+   - The project was correctly renamed to slug `test-project` with display name `Test Project`
+   - `backend/.env` and the Prisma SQLite DB exist
+   - Playwright browsers are installed
+   - `bun run test` passes
+   - The backend server starts and `/api/v1/health` responds
+
+If anything fails, the script exits non-zero and prints a summary.
+
+This script is suitable for CI to prove that `install.sh` can bootstrap a brand new environment.
+
+---
+
+## 4. Daily developer commands
+
+Once `install.sh` has run successfully, you typically use these commands during development:
+
+```bash
+bun run dev       # start backend + frontend in watch mode
+bun run test      # unit/integration tests (backend, frontend, shared)
+bun run test:e2e  # Playwright e2e tests (auto-starts servers)
+bun run typecheck # typecheck all packages
+bun run build     # production build
+```
+
+To (re)run the pre-commit pipeline manually:
+
+```bash
+.venv-precommit/bin/pre-commit run --all-files
+```
+
+For detailed information about each hook and quality gate, see:
+
+- [Pre-commit hook pipeline](./docs/pre-commit-hooks.md)
