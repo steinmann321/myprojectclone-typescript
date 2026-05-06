@@ -1,13 +1,14 @@
 # myprojectclone-typescript
 
----
-
 ## Quickstart
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
   | bash -s -- "Your Project Name"
 ```
+---
+
+OR
 
 ---
 
