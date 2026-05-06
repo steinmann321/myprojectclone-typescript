@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# install.sh — rebrand this template to your project name and bootstrap all tools
+#
+# Local:  bash install.sh <new-name>
+# Remote: curl -fsSL <url>/install.sh | bash -s -- <new-name>
+#
+# Accepts any project name (e.g. "MW SSA App").
+# Derives a package-safe slug (e.g. mw-ssa-app) for code/config,
+# and uses the original display name in headings and user-visible strings.
+
+set -euo pipefail
+
+TEMPLATE_NAME="myprojectclone-typescript"
+
+NEW=${1:-}
+
+if [[ -z "$NEW" ]]; then
+  echo "Usage: bash install.sh <new-name>" >&2
+  exit 1
+fi
+
+DISPLAY="$NEW"
+SLUG=$(echo "$NEW" \
+  | tr '[:upper:]' '[:lower:]' \
+  | sed 's/[[:space:]]/-/g' \
+  | tr -cd 'a-z0-9-' \
+  | sed 's/--*/-/g' \
+  | sed 's/^-//;s/-$//')
+
+if [[ -z "$SLUG" ]]; then
+  echo "Error: '$NEW' produces an empty package slug. Use letters, numbers, or hyphens." >&2
+  exit 1
+fi
+
+if [[ "$SLUG" == "$TEMPLATE_NAME" ]]; then
+  echo "New name is the same as the template name — nothing to do." >&2
+  exit 0
+fi
+
+echo "Template:  $TEMPLATE_NAME"
+echo "Slug:      $SLUG"
+echo "Display:   $DISPLAY"
+echo ""
+
+# ── Platform detection ────────────────────────────────────────────────────────
+OS="$(uname -s)"
+
+# ── Step 1: Install bun (if missing) ─────────────────────────────────────────
+echo "==> Checking bun ..."
+if ! command -v bun &>/dev/null; then
+  echo "    bun not found — installing ..."
+  curl -fsSL https://bun.sh/install | bash
+  export PATH="$HOME/.bun/bin:$PATH"
+fi
+echo "    bun $(bun --version)"
+
+# ── Step 2: Install python3 (if missing) ─────────────────────────────────────
+echo "==> Checking python3 ..."
+if ! command -v python3 &>/dev/null; then
+  echo "    python3 not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install python3
+  elif command -v apt-get &>/dev/null; then
+    if [[ $EUID -eq 0 ]]; then
+      apt-get install -y python3 python3-venv
+    else
+      sudo apt-get install -y python3 python3-venv
+    fi
+  else
+    echo "ERROR: python3 not found and no supported package manager (brew/apt-get) available." >&2
+    echo "       Install python3 manually and re-run." >&2
+    exit 1
+  fi
+fi
+echo "    $(python3 --version)"
+
+# ── Step 3: Create .venv-precommit/ and install tools ────────────────────────
+echo "==> Setting up .venv-precommit/ ..."
+python3 -m venv .venv-precommit
+.venv-precommit/bin/pip install --quiet --upgrade pip
+.venv-precommit/bin/pip install --quiet pre-commit semgrep pyyaml
+echo "    semgrep $(.venv-precommit/bin/semgrep --version 2>&1 | head -1)"
+echo "    pre-commit $(.venv-precommit/bin/pre-commit --version)"
+
+# ── Step 4: Install gitleaks ─────────────────────────────────────────────────
+echo "==> Checking gitleaks ..."
+if ! command -v gitleaks &>/dev/null; then
+  echo "    gitleaks not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install gitleaks
+  else
+    GL_VERSION=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest \
+      | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
+    case "$(uname -m)" in
+      x86_64)        GL_ARCH="x64" ;;
+      aarch64|arm64) GL_ARCH="arm64" ;;
+      *) echo "ERROR: unsupported arch $(uname -m) for gitleaks" >&2; exit 1 ;;
+    esac
+    mkdir -p "$HOME/.local/bin"
+    curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/gitleaks_${GL_VERSION}_linux_${GL_ARCH}.tar.gz" \
+      | tar -xz -C "$HOME/.local/bin" gitleaks
+  fi
+fi
+echo "    gitleaks $(gitleaks version 2>/dev/null || gitleaks --version 2>/dev/null || echo "(installed)")"
+
+# ── Step 5: Install osv-scanner ──────────────────────────────────────────────
+echo "==> Checking osv-scanner ..."
+if ! command -v osv-scanner &>/dev/null; then
+  echo "    osv-scanner not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install osv-scanner
+  else
+    OSV_VERSION=$(curl -s https://api.github.com/repos/google/osv-scanner/releases/latest \
+      | grep '"tag_name"' | cut -d'"' -f4)
+    case "$(uname -m)" in
+      x86_64)        OSV_ARCH="amd64" ;;
+      aarch64|arm64) OSV_ARCH="arm64" ;;
+      *) echo "ERROR: unsupported arch $(uname -m) for osv-scanner" >&2; exit 1 ;;
+    esac
+    mkdir -p "$HOME/.local/bin"
+    curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_${OSV_ARCH}" \
+      -o "$HOME/.local/bin/osv-scanner"
+    chmod +x "$HOME/.local/bin/osv-scanner"
+  fi
+fi
+echo "    osv-scanner $(osv-scanner --version 2>/dev/null || echo "(installed)")"
+
+# ── Step 6: Install trivy ────────────────────────────────────────────────────
+echo "==> Checking trivy ..."
+if ! command -v trivy &>/dev/null; then
+  echo "    trivy not found — installing ..."
+  if [[ "$OS" == "Darwin" ]]; then
+    brew install trivy
+  else
+    curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+      | sh -s -- -b "$HOME/.local/bin"
+  fi
+fi
+echo "    trivy $(trivy --version 2>/dev/null | head -1 || echo "(installed)")"
+
+# On Linux, ensure ~/.local/bin is in PATH for this session
+if [[ "$OS" != "Darwin" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+  echo ""
+  echo "NOTE: Add the following to your ~/.bashrc or ~/.zshrc so the tools remain available:"
+  echo "  export PATH=\"\$HOME/.local/bin:\$PATH\""
+  echo ""
+fi
+
+# ── Detect sed in-place flag (macOS vs GNU) ───────────────────────────────────
+if sed --version &>/dev/null 2>&1; then
+  SED_INPLACE=(-i)      # GNU sed
+else
+  SED_INPLACE=(-i '')   # BSD/macOS sed
+fi
+
+# ── Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script) ──
+find_files() {
+  find . -type f \
+    \( -name "*.ts" -o -name "*.tsx" -o -name "*.json" \
+       -o -name "*.md" -o -name "*.yml" -o -name "*.sh" \) \
+    ! -path "*/node_modules/*" \
+    ! -path "*/.venv-precommit/*" \
+    ! -name "bun.lock" \
+    ! -name "install.sh" \
+    | sort
+}
+
+echo ""
+echo "==> Renaming project files ..."
+
+# Step A: Replace template name with slug everywhere
+CHANGED=0
+while IFS= read -r f; do
+  if grep -qF "$TEMPLATE_NAME" "$f" 2>/dev/null; then
+    sed "${SED_INPLACE[@]}" "s|${TEMPLATE_NAME}|${SLUG}|g" "$f"
+    echo "  updated: $f"
+    (( CHANGED++ )) || true
+  fi
+done < <(find_files)
+
+# Step B: Apply display name in user-visible places (only when it differs from slug)
+if [[ "$DISPLAY" != "$SLUG" ]]; then
+  echo ""
+  echo "Applying display name in headings and messages ..."
+
+  # Markdown H1 headings
+  while IFS= read -r f; do
+    [[ "$f" == *.md ]] || continue
+    sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
+  done < <(find_files)
+
+  # Frontend page title and description (layout.tsx)
+  if [[ -f frontend/app/layout.tsx ]]; then
+    sed "${SED_INPLACE[@]}" \
+      "s|title: \"${SLUG}\"|title: \"${DISPLAY}\"|g" \
+      frontend/app/layout.tsx
+    sed "${SED_INPLACE[@]}" \
+      "s|description: \"${SLUG} monorepo template\"|description: \"${DISPLAY} monorepo template\"|g" \
+      frontend/app/layout.tsx
+  fi
+
+  # Seed and fixture messages
+  for f in \
+    backend/src/seed/seed.service.ts \
+    backend/src/health/health.controller.spec.ts
+  do
+    [[ -f "$f" ]] || continue
+    sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
+  done
+fi
+
+echo ""
+echo "$CHANGED file(s) updated."
+
+# ── Step 7: Install dependencies ─────────────────────────────────────────────
+echo ""
+echo "==> Running bun install ..."
+bun install
+
+# ── Step 8: Set up database ──────────────────────────────────────────────────
+echo ""
+echo "==> Setting up database ..."
+if [[ ! -f backend/.env ]]; then
+  printf 'DATABASE_URL="file:./data/dev.db"\n' > backend/.env
+  echo "    Created backend/.env (DATABASE_URL=file:./data/dev.db)"
+fi
+mkdir -p backend/prisma/data
+bun run --cwd backend prisma generate
+bun run --cwd backend prisma migrate deploy
+echo "    Database ready."
+
+# ── Step 9: Install Playwright browsers ──────────────────────────────────────
+echo ""
+echo "==> Installing Playwright browsers ..."
+if [[ "$OS" == "Darwin" ]]; then
+  bunx playwright install
+else
+  bunx playwright install --with-deps
+fi
+
+# ── Step 10: Initialize fresh git repository ─────────────────────────────────
+echo ""
+echo "==> Initializing fresh git repository (main) ..."
+if command -v git &>/dev/null; then
+  if [[ -d .git ]]; then
+    rm -rf .git
+  fi
+  if git init --initial-branch=main >/dev/null 2>&1; then
+    :
+  else
+    git init >/dev/null 2>&1
+    git checkout -b main >/dev/null 2>&1 || true
+  fi
+  git add -A
+  git commit -m "chore: initial project scaffolding" >/dev/null 2>&1 || true
+else
+  echo "    git not found; skipping git reinitialisation."
+fi
+
+# ── Step 11: Wire git hooks via pre-commit ───────────────────────────────────
+echo ""
+echo "==> Installing pre-commit hooks ..."
+.venv-precommit/bin/pre-commit install
+
+echo ""
+echo "Done. Project renamed to '${DISPLAY}' (slug: ${SLUG})."
+echo "All tools are installed, git is initialised, and hooks are wired."

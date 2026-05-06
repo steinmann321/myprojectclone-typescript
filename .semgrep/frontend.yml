@@ -1,0 +1,59 @@
+rules:
+  - id: frontend-enforce-numeric-constants
+    languages: [javascript, typescript]
+    message: "Use constants for numbers. Put feature constants in frontend/**/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
+    severity: ERROR
+    patterns:
+      - pattern: $N
+      - metavariable-regex:
+          metavariable: $N
+          regex: '^(?!-?1$|0$)(?:-?[0-9]+(?:\.[0-9]+)?)$'
+    paths:
+      include:
+        - /frontend/**
+      exclude:
+        - /frontend/**/constants/**
+        - /frontend/constants/**
+        - /frontend/components/ui/**
+        - /frontend/app/**/page.tsx
+        - /frontend/app/**/layout.tsx
+
+  - id: frontend-enforce-string-constants
+    languages: [javascript, typescript]
+    message: "Use constants for strings. Put feature constants in frontend/**/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = "$S"
+          - pattern: $VAR = '$S'
+          - pattern: return "$S"
+          - pattern: return '$S'
+          - pattern: $F(..., "$S", ...)
+          - pattern: $F(..., '$S', ...)
+      - pattern-not-inside: |
+          const $VAR: "$TYPE" = ...
+      - pattern-not-inside: t("...")
+      - pattern-not-inside: t('...')
+      - pattern-not-inside: describe("...", ...)
+      - pattern-not-inside: it("...", ...)
+      - pattern-not-inside: test("...", ...)
+      - pattern-not-inside: spyOn(...)
+      - pattern-not-inside: vi.spyOn(...)
+      - pattern-not-inside: cn(...)
+      - pattern-not-inside: clsx(...)
+      - pattern-not-inside: twMerge(...)
+      - pattern-not-inside: cva(...)
+      - pattern-not-inside: console.log("...")
+      - pattern-not-inside: console.error("...")
+      - pattern-not-inside: console.warn("...")
+      - pattern-not-inside: console.info("...")
+      - pattern-not-inside: console.debug("...")
+    paths:
+      include:
+        - /frontend/**
+      exclude:
+        - /frontend/**/constants/**
+        - /frontend/constants/**
+        - /frontend/components/ui/**
+        - /frontend/app/**/page.tsx
+        - /frontend/app/**/layout.tsx

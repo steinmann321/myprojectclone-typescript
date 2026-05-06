@@ -1,0 +1,110 @@
+rules:
+  # Backend numeric constants enforcement
+  - id: backend-enforce-numeric-constants
+    languages: [typescript]
+    message: "Use constants for numbers. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
+    severity: ERROR
+    patterns:
+      - pattern: $N
+      - metavariable-regex:
+          metavariable: $N
+          regex: '^(?!-?1$|0$)(?:-?[0-9]+(?:\.[0-9]+)?)$'
+      # Allow common NestJS/TypeScript contexts where literals are expected
+      - pattern-not-inside: '@$DECORATOR($N)'
+      - pattern-not-inside: '@$DECORATOR({..., $KEY: $N, ...})'
+      - pattern-not-inside: 'process.exit($N)'
+      - pattern-not-inside: 'setTimeout(..., $N)'
+      - pattern-not-inside: 'setInterval(..., $N)'
+    paths:
+      include:
+        - /backend/src/**
+      exclude:
+          # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
+          - /backend/src/constants/**
+          - /backend/prisma/migrations/**
+          - /backend/src/main.ts
+          - /backend/src/env.ts
+
+  # Backend string constants enforcement
+  - id: backend-enforce-string-constants
+    languages: [typescript]
+    message: "Use constants for strings. Put backend-specific constants in backend/src/constants/ and cross-cutting constants in @myprojectclone-typescript/shared (shared/src/constants/)."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          # String assignments
+          - pattern: const $VAR = "$S"
+          - pattern: const $VAR = '$S'
+          - pattern: let $VAR = "$S"
+          - pattern: let $VAR = '$S'
+          # String returns
+          - pattern: return "$S"
+          - pattern: return '$S'
+      # Filter out common cases
+      - metavariable-regex:
+          metavariable: $S
+          regex: '^.{4,}$'  # Only strings 4+ chars (avoid catching short strings like 'id', 'ok')
+      # Allow common NestJS/TypeScript contexts where literals are expected
+      - pattern-not-inside: 'throw new $E("...")'
+      - pattern-not-inside: 'console.$METHOD("...")'
+      - pattern-not-inside: 'logger.$METHOD("...")'
+      - pattern-not-inside: '@$DECORATOR("...")'
+      - pattern-not-inside: '@$DECORATOR({..., $KEY: "...", ...})'
+      - pattern-not-inside: 'process.env.$VAR'
+      - pattern-not-inside: 'require("...")'
+    paths:
+      include:
+        - /backend/src/**
+      exclude:
+          # JUSTIFIED EXCEPTIONS — DO NOT ADD MORE WITHOUT EXHAUSTING ALL ALTERNATIVES
+          - /backend/src/constants/**
+          - /backend/prisma/migrations/**
+          - /backend/src/main.ts
+
+  # --- HTTP conventions ---
+
+  - id: controller-must-have-empty-prefix
+    languages: [typescript]
+    message: >
+      @Controller() must have no path prefix — the version lives in the ts-rest contract path.
+      Remove the string argument from @Controller() and add the version to the contract endpoint
+      path (e.g. path: "/v1/resource"). Every controller must expose routes via @TsRestHandler.
+    severity: ERROR
+    patterns:
+      - pattern: |
+          @Controller("$PATH")
+          class $CLASS { ... }
+    paths:
+      include:
+        - /backend/src/**
+
+  # --- SQL injection ---
+
+  - id: backend-prisma-raw-unsafe
+    languages: [typescript]
+    message: >
+      $queryRawUnsafe/$executeRawUnsafe bypass Prisma's parameterization entirely and are
+      unconditionally unsafe. Use $queryRaw(Prisma.sql`...`) or $executeRaw(Prisma.sql`...`) instead.
+    severity: ERROR
+    pattern-either:
+      - pattern: $PRISMA.$queryRawUnsafe(...)
+      - pattern: $PRISMA.$executeRawUnsafe(...)
+    paths:
+      include:
+        - /backend/src/**
+
+  - id: backend-prisma-raw-plain-string
+    languages: [typescript]
+    message: >
+      A plain string or untagged template literal passed to $queryRaw/$executeRaw is a SQL
+      injection vector. Use the Prisma.sql tagged template instead:
+      await prisma.$queryRaw(Prisma.sql`SELECT ... WHERE id = ${param}`)
+    severity: ERROR
+    pattern-either:
+      - pattern: $PRISMA.$queryRaw("...")
+      - pattern: $PRISMA.$queryRaw(`...`)
+      - pattern: $PRISMA.$executeRaw("...")
+      - pattern: $PRISMA.$executeRaw(`...`)
+    paths:
+      include:
+        - /backend/src/**

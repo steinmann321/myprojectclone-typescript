@@ -1,0 +1,12 @@
+# Semgrep ignore patterns.
+# IMPORTANT: The existence of this file disables Semgrep's built-in default
+# ignore list (which would otherwise silently exclude *.spec.ts and test/**).
+# All exclusions must be explicit here.
+
+node_modules/
+.next/
+dist/
+.dist-check/
+prisma/migrations/
+playwright-report/
+test-results/

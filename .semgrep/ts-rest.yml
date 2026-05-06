@@ -1,0 +1,136 @@
+rules:
+  # -------------------------------------------------------------------------
+  # Rule 1: Ban NestJS HTTP method decorators in controllers
+  # Controllers must use @TsRestHandler; the contract owns routing.
+  # -------------------------------------------------------------------------
+  - id: no-raw-nestjs-method-decorators
+    languages: [typescript]
+    message: >
+      @Get/@Post/@Put/@Patch/@Delete are forbidden in controllers.
+      Use @TsRestHandler(contract.<router>.<route>) instead — the contract owns the route path.
+    severity: ERROR
+    patterns:
+      - pattern: import { ..., $D, ... } from "@nestjs/common"
+      - metavariable-regex:
+          metavariable: $D
+          regex: '^(Get|Post|Put|Patch|Delete)$'
+    paths:
+      include:
+        - /backend/src/**/*.controller.ts
+
+  # -------------------------------------------------------------------------
+  # Rule 2: Ban raw fetch() calls in frontend/lib/api.ts
+  # That file must use apiClient.* from @ts-rest/core.
+  # -------------------------------------------------------------------------
+  - id: no-raw-fetch-to-backend
+    languages: [typescript]
+    message: >
+      Raw fetch() is forbidden in frontend/lib/api.ts.
+      Use apiClient.* from lib/api-client.ts instead.
+    severity: ERROR
+    pattern: fetch(...)
+    paths:
+      include:
+        - /frontend/lib/api.ts
+
+  # -------------------------------------------------------------------------
+  # Rule 3: Prevent initContract() outside shared/src/contracts/
+  # All contract definitions must live in the shared contracts layer.
+  # -------------------------------------------------------------------------
+  - id: no-initContract-outside-shared
+    languages: [typescript]
+    message: >
+      initContract() must only be called inside shared/src/contracts/.
+      Scattered contract definitions bypass the single-source-of-truth constraint.
+    severity: ERROR
+    pattern: initContract()
+    paths:
+      include:
+        - /
+      exclude:
+        - /shared/src/contracts/**
+
+  # -------------------------------------------------------------------------
+  # Rule 4: Prevent initClient() outside frontend/lib/api-client.ts
+  # Only one client instance may exist; all code must share it.
+  # -------------------------------------------------------------------------
+  - id: no-initClient-outside-api-client
+    languages: [typescript]
+    message: >
+      initClient() must only be called in frontend/lib/api-client.ts.
+      Import the shared apiClient singleton instead of creating a new one.
+    severity: ERROR
+    pattern: initClient(...)
+    paths:
+      include:
+        - /frontend/**
+      exclude:
+        - /frontend/lib/api-client.ts
+
+  # -------------------------------------------------------------------------
+  # Rule 5: Require validateResponse: true in initClient
+  # Runtime Zod validation must be enabled to catch backend drift early.
+  # -------------------------------------------------------------------------
+  - id: initClient-requires-validateResponse
+    languages: [typescript]
+    message: >
+      initClient() must include validateResponse: true in its config object.
+      This enables runtime Zod validation of every API response.
+    severity: ERROR
+    patterns:
+      - pattern: initClient($ROUTER, {...})
+      - pattern-not: "initClient($ROUTER, {..., validateResponse: true, ...})"
+    paths:
+      include:
+        - /frontend/lib/api-client.ts
+
+  # -------------------------------------------------------------------------
+  # Rule 6: Require validateRequestBody: true in TsRestModule.register
+  # Must be explicit — do not rely on the default value being true.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateRequestBody
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateRequestBody: true explicitly.
+      Do not rely on the default — make the validation intent clear.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateRequestBody: true, ...})"
+    paths:
+      include:
+        - /backend/src/
+
+  # -------------------------------------------------------------------------
+  # Rule 7: Require validateRequestQuery: true in TsRestModule.register
+  # Must be explicit — do not rely on the default value being true.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateRequestQuery
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateRequestQuery: true explicitly.
+      Do not rely on the default — make the validation intent clear.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateRequestQuery: true, ...})"
+    paths:
+      include:
+        - /backend/src/
+
+  # -------------------------------------------------------------------------
+  # Rule 8: Require validateResponses: true in TsRestModule.register
+  # The default is FALSE — this is an active security gap that must be closed.
+  # -------------------------------------------------------------------------
+  - id: tsrest-module-requires-validateResponses
+    languages: [typescript]
+    message: >
+      TsRestModule.register() must include validateResponses: true.
+      The default is false — without this the backend never verifies its own response shape.
+    severity: ERROR
+    patterns:
+      - pattern: TsRestModule.register({...})
+      - pattern-not: "TsRestModule.register({..., validateResponses: true, ...})"
+    paths:
+      include:
+        - /backend/src/

@@ -1,0 +1,409 @@
+# Pre-commit hooks for TypeScript full-stack template
+# Adapted from Django/React template for NestJS + Next.js
+
+fail_fast: true
+
+repos:
+  # ========================================================================
+  # PHASE 1: Safety & Syntax
+  # ========================================================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+
+  - repo: local
+    hooks:
+      - id: check-json
+        name: all — validate JSON syntax
+        entry: ./.hooks/check_json.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-yaml
+        name: all — validate YAML syntax
+        entry: ./.hooks/check_yaml.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-toml
+        name: all — validate TOML syntax
+        entry: ./.hooks/check_toml.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-merge-conflict
+        name: all — detect merge conflict markers
+        entry: ./.hooks/check_merge_conflict.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-case-conflict
+        name: all — detect filename case conflicts
+        entry: ./.hooks/check_case_conflict.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-no-todos
+        name: all — ban TODO/FIXME/HACK/XXX markers
+        entry: ./.hooks/check_no_todos.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: no-commit-to-branch
+        name: all — block direct commits to main
+        entry: ./.hooks/no_commit_to_branch.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: gitleaks
+        name: all — secrets detection
+        entry: ./.hooks/gitleaks.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 2: Formatting & Schema
+  # ========================================================================
+  - repo: local
+    hooks:
+      - id: biome-check
+        name: typescript — biome format + lint (all components)
+        entry: ./.hooks/biome_check.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: prisma-format
+        name: backend — prisma schema format check
+        entry: ./.hooks/prisma_format.sh
+        language: system
+        pass_filenames: false
+        files: '^backend/prisma/.*\.prisma$'
+
+      - id: prisma-validate
+        name: backend — prisma schema validation
+        entry: ./.hooks/prisma_validate.sh
+        language: system
+        pass_filenames: false
+        files: '^backend/prisma/.*\.prisma$'
+
+      - id: prisma-migrate-drift
+        name: backend — prisma schema ↔ migrations drift check
+        entry: ./.hooks/prisma_migrate_drift.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 3: Dead Code
+  # ========================================================================
+      - id: knip-all
+        name: all — unused files/exports/deps check (all workspaces)
+        entry: ./.hooks/knip.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 4: Dependency Audits
+  # ========================================================================
+      - id: check-lockfile
+        name: all — lockfile integrity (bun.lock vs package.json)
+        entry: ./.hooks/check_lockfile.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: license-check
+        name: all — license compliance (copyleft detection)
+        entry: ./.hooks/license_check.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-npm-audit
+        name: backend — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-npm-audit
+        name: frontend — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-npm-audit
+        name: e2e — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-npm-audit
+        name: shared — npm dependency vulnerability scan
+        entry: ./.hooks/npm_audit_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: osv-scan
+        name: all — OSV vulnerability scan (GHSA + NVD + OSS-Fuzz)
+        entry: ./.hooks/osv_scan.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-trivy
+        name: backend — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-trivy
+        name: frontend — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-trivy
+        name: e2e — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-trivy
+        name: shared — trivy vulnerability scan (MEDIUM + HIGH + CRITICAL)
+        entry: ./.hooks/trivy_audit_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 5: Static Analysis
+  # ========================================================================
+      - id: max-lines-all
+        name: typescript — max lines check
+        entry: ./.hooks/max-lines_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: check-env-exhaustiveness
+        name: all — env.ts ↔ .env.example exhaustiveness
+        entry: ./.hooks/check_env_exhaustiveness.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-backend
+        name: backend — constants enforcement
+        entry: ./.hooks/semgrep_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-frontend
+        name: frontend — constants enforcement
+        entry: ./.hooks/semgrep_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-e2e
+        name: e2e — constants enforcement
+        entry: ./.hooks/semgrep_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-shared-arch
+        name: shared — architecture enforcement (structure + consumer redefinition)
+        entry: ./.hooks/semgrep_shared-arch.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-security
+        name: all — security rules (eval, Function constructor, child_process)
+        entry: ./.hooks/semgrep_security.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: semgrep-arch
+        name: all — cross-package boundary (backend ↔ frontend relative imports)
+        entry: ./.hooks/semgrep_arch.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: contract-completeness
+        name: backend — every contract route has a @TsRestHandler implementation
+        entry: ./.hooks/check-contract-completeness.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: eslint-promises
+        name: typescript — floating promise detection (no-floating-promises, no-misused-promises)
+        entry: ./.hooks/eslint_promises.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: bypass-directives
+        name: all — bypass directive enforcement
+        entry: ./.hooks/check-bypass-directives.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-stylelint
+        name: frontend — css linting
+        entry: ./.hooks/stylelint.sh
+        language: system
+        pass_filenames: false
+        files: '^frontend/.*\.css$'
+
+  # ========================================================================
+  # PHASE 6: Type Safety
+  # ========================================================================
+      - id: type-check-all
+        name: typescript — type check (all components)
+        entry: ./.hooks/type_check_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-type-coverage
+        name: backend — type coverage check (100%)
+        entry: ./.hooks/type-coverage_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-type-coverage
+        name: frontend — type coverage check (100%)
+        entry: ./.hooks/type-coverage_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-type-coverage
+        name: e2e — type coverage check (100%)
+        entry: ./.hooks/type-coverage_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-type-coverage
+        name: shared — type coverage check (100%)
+        entry: ./.hooks/type-coverage_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 7: Module Architecture
+  # ========================================================================
+      - id: frontend-depcruise
+        name: frontend — architecture validation
+        entry: ./.hooks/depcruise.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: backend-depcruise
+        name: backend — architecture validation
+        entry: ./.hooks/depcruise_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-depcruise
+        name: shared — architecture validation
+        entry: ./.hooks/depcruise_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: e2e-depcruise
+        name: e2e — architecture validation
+        entry: ./.hooks/depcruise_e2e.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: jscpd-all
+        name: all — duplicate code detection (zero tolerance)
+        entry: ./.hooks/jscpd_all.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 8: Build
+  # ========================================================================
+      - id: backend-build
+        name: backend — tsc build check
+        entry: ./.hooks/build_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-build
+        name: frontend — next build check
+        entry: ./.hooks/build_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 9: Tests
+  # ========================================================================
+      - id: backend-tests
+        name: backend — vitest with coverage
+        entry: ./.hooks/test_backend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: frontend-tests
+        name: frontend — vitest with coverage
+        entry: ./.hooks/test_frontend.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: shared-tests
+        name: shared — vitest with coverage (utils, 90%)
+        entry: ./.hooks/test_shared.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  # ========================================================================
+  # PHASE 10: E2E
+  # ========================================================================
+      - id: e2e-tests
+        name: e2e — playwright tests
+        entry: ./.hooks/e2e_tests.sh
+        language: system
+        pass_filenames: false
+        always_run: true

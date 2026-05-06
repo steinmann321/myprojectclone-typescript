@@ -1,0 +1,52 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "aws-access-key-id"
+description = "AWS Access Key ID"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "credentials"]
+
+[[rules]]
+id = "postgresql-connection-string"
+description = "PostgreSQL Connection String"
+regex = '''postgres(?:ql)?:\/\/[^:]+:[^@]+@[^\s'"]+'''
+tags = ["database", "credentials"]
+
+[[rules]]
+id = "mongodb-connection-string"
+description = "MongoDB Connection String"
+regex = '''mongodb(?:\+srv)?:\/\/[^:]+:[^@]+@[^\s'"]+'''
+tags = ["database", "credentials"]
+
+[[rules]]
+id = "mysql-connection-string"
+description = "MySQL Connection String"
+regex = '''mysql:\/\/[^:]+:[^@]+@[^\s'"]+'''
+tags = ["database", "credentials"]
+
+[[rules]]
+id = "slack-webhook-url"
+description = "Slack Webhook URL"
+regex = '''https:\/\/hooks\.slack\.com\/services\/[A-Z0-9]+\/[A-Z0-9]+\/[A-Za-z0-9]+'''
+tags = ["slack", "webhook"]
+
+[[rules]]
+id = "env-file-variable"
+description = "Suspicious .env file variable with secret value"
+regex = '''(?i)(?:secret|password|passwd|pwd|token|key|api_key|apikey|auth)\s*=\s*[^\s]{8,}'''
+tags = ["env", "credentials"]
+path = '''\.env(\.\w+)?$'''
+
+[allowlist]
+description = "Ignore build artifacts and example env files"
+paths = [
+  '''.next/''',
+  '''dist/''',
+  '''build/''',
+  '''node_modules/''',
+  '''backend/\.env\.example''',
+  '''frontend/\.env\.example''',
+]

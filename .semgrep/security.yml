@@ -1,0 +1,217 @@
+rules:
+  # Security rules applied to all TypeScript/JavaScript source in the monorepo.
+  # These rules are intentionally not scoped to a single package — the same
+  # security constraints apply regardless of where the code lives.
+
+  - id: no-eval
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: eval($X)
+    message: "Avoid eval(); use a safe alternative."
+    severity: ERROR
+
+  - id: no-new-function
+    languages: [javascript, typescript]
+    patterns:
+      # Use ... to match zero or more arguments (variadic) — $ARGS only matches exactly one.
+      - pattern: new Function(...)
+    message: "Avoid dynamic Function constructors; they execute arbitrary strings."
+    severity: ERROR
+
+  - id: no-child-process
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          # CommonJS
+          - pattern: require('child_process').$METHOD(...)
+          - pattern: require("child_process").$METHOD(...)
+          # ESM named imports  (import { exec } from 'child_process')
+          - pattern: import { $$$IMPORTS } from 'child_process'
+          - pattern: import { $$$IMPORTS } from "child_process"
+          # ESM named imports with node: protocol (Biome enforces this form)
+          - pattern: import { $$$IMPORTS } from 'node:child_process'
+          - pattern: import { $$$IMPORTS } from "node:child_process"
+          # ESM namespace imports  (import * as cp from 'child_process')
+          - pattern: import * as $NS from 'child_process'
+          - pattern: import * as $NS from "child_process"
+          - pattern: import * as $NS from 'node:child_process'
+          - pattern: import * as $NS from "node:child_process"
+          # ESM default imports  (import cp from 'child_process')
+          - pattern: import $DEFAULT from 'child_process'
+          - pattern: import $DEFAULT from "child_process"
+          - pattern: import $DEFAULT from 'node:child_process'
+          - pattern: import $DEFAULT from "node:child_process"
+          # ESM side-effect import
+          - pattern: import 'child_process'
+          - pattern: import "child_process"
+          - pattern: import 'node:child_process'
+          - pattern: import "node:child_process"
+    message: "Do not use child_process in application code."
+    severity: ERROR
+
+  - id: no-dangerous-inner-html
+    languages: [javascript, typescript]
+    pattern-regex: 'dangerouslySetInnerHTML\s*='
+    message: >
+      Do not use dangerouslySetInnerHTML — it bypasses React's XSS protection.
+      If sanitized HTML injection is strictly necessary, use DOMPurify and
+      document the exception with a specific biome-ignore suppression comment.
+    severity: ERROR
+
+  - id: no-hardcoded-localhost
+    languages: [javascript, typescript]
+    pattern-regex: 'https?://localhost'
+    message: >
+      Hardcoded localhost URL detected. Use environment variables or configuration
+      constants (e.g. env.NEXT_PUBLIC_API_URL) instead of hardcoding localhost addresses.
+    severity: ERROR
+    paths:
+      exclude:
+        # Config files legitimately set baseURL / server addresses
+        - "**/*.config.ts"
+        - "**/*.config.mjs"
+        - "**/*.config.cjs"
+        # Unit/integration tests may reference localhost for test servers
+        - "**/*.spec.ts"
+        - "**/*.test.ts"
+        # The env module is the canonical home for dev defaults (enforced by Biome noProcessEnv)
+        - "**/env.ts"
+
+  - id: no-http-url
+    languages: [javascript, typescript]
+    patterns:
+      # Match any http:// string literal (both quote styles + template literals)
+      - pattern-regex: 'http://[a-zA-Z]'
+      # Exclude localhost — covered by no-hardcoded-localhost with clearer message
+      - pattern-not-regex: 'http://localhost'
+      - pattern-not-regex: 'http://127\.0\.0\.1'
+      - pattern-not-regex: 'http://0\.0\.0\.0'
+    message: >
+      Unencrypted HTTP URL detected. Use HTTPS for all external connections to
+      prevent man-in-the-middle attacks and credential interception.
+    severity: ERROR
+    paths:
+      exclude:
+        - "**/*.config.ts"
+        - "**/*.config.mjs"
+        - "**/*.config.cjs"
+        - "**/*.spec.ts"
+        - "**/*.test.ts"
+
+  # Frontend-scoped Node built-in bans.
+  # node:net, node:os, node:dgram, and node:worker_threads have no legitimate
+  # use anywhere in a Next.js codebase — not in server components, API routes,
+  # or client components. Backend NestJS code may use node:os / node:worker_threads
+  # legitimately, so these rules are deliberately restricted to frontend/.
+
+  - id: no-net-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('net').$METHOD(...)
+          - pattern: require("net").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'net'
+          - pattern: import { $$$IMPORTS } from "net"
+          - pattern: import { $$$IMPORTS } from 'node:net'
+          - pattern: import { $$$IMPORTS } from "node:net"
+          - pattern: import * as $NS from 'net'
+          - pattern: import * as $NS from "net"
+          - pattern: import * as $NS from 'node:net'
+          - pattern: import * as $NS from "node:net"
+          - pattern: import $DEFAULT from 'net'
+          - pattern: import $DEFAULT from "net"
+          - pattern: import $DEFAULT from 'node:net'
+          - pattern: import $DEFAULT from "node:net"
+          - pattern: import 'net'
+          - pattern: import "net"
+          - pattern: import 'node:net'
+          - pattern: import "node:net"
+    message: "Do not use node:net in frontend code. Raw TCP socket access has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-os-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('os').$METHOD(...)
+          - pattern: require("os").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'os'
+          - pattern: import { $$$IMPORTS } from "os"
+          - pattern: import { $$$IMPORTS } from 'node:os'
+          - pattern: import { $$$IMPORTS } from "node:os"
+          - pattern: import * as $NS from 'os'
+          - pattern: import * as $NS from "os"
+          - pattern: import * as $NS from 'node:os'
+          - pattern: import * as $NS from "node:os"
+          - pattern: import $DEFAULT from 'os'
+          - pattern: import $DEFAULT from "os"
+          - pattern: import $DEFAULT from 'node:os'
+          - pattern: import $DEFAULT from "node:os"
+          - pattern: import 'os'
+          - pattern: import "os"
+          - pattern: import 'node:os'
+          - pattern: import "node:os"
+    message: "Do not use node:os in frontend code. System information extraction is a data-exfiltration risk in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-dgram-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('dgram').$METHOD(...)
+          - pattern: require("dgram").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'dgram'
+          - pattern: import { $$$IMPORTS } from "dgram"
+          - pattern: import { $$$IMPORTS } from 'node:dgram'
+          - pattern: import { $$$IMPORTS } from "node:dgram"
+          - pattern: import * as $NS from 'dgram'
+          - pattern: import * as $NS from "dgram"
+          - pattern: import * as $NS from 'node:dgram'
+          - pattern: import * as $NS from "node:dgram"
+          - pattern: import $DEFAULT from 'dgram'
+          - pattern: import $DEFAULT from "dgram"
+          - pattern: import $DEFAULT from 'node:dgram'
+          - pattern: import $DEFAULT from "node:dgram"
+          - pattern: import 'dgram'
+          - pattern: import "dgram"
+          - pattern: import 'node:dgram'
+          - pattern: import "node:dgram"
+    message: "Do not use node:dgram in frontend code. UDP socket access has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
+
+  - id: no-worker-threads-module
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: require('worker_threads').$METHOD(...)
+          - pattern: require("worker_threads").$METHOD(...)
+          - pattern: import { $$$IMPORTS } from 'worker_threads'
+          - pattern: import { $$$IMPORTS } from "worker_threads"
+          - pattern: import { $$$IMPORTS } from 'node:worker_threads'
+          - pattern: import { $$$IMPORTS } from "node:worker_threads"
+          - pattern: import * as $NS from 'worker_threads'
+          - pattern: import * as $NS from "worker_threads"
+          - pattern: import * as $NS from 'node:worker_threads'
+          - pattern: import * as $NS from "node:worker_threads"
+          - pattern: import $DEFAULT from 'worker_threads'
+          - pattern: import $DEFAULT from "worker_threads"
+          - pattern: import $DEFAULT from 'node:worker_threads'
+          - pattern: import $DEFAULT from "node:worker_threads"
+          - pattern: import 'worker_threads'
+          - pattern: import "worker_threads"
+          - pattern: import 'node:worker_threads'
+          - pattern: import "node:worker_threads"
+    message: "Do not use node:worker_threads in frontend code. Spawning threads has no place in a Next.js application."
+    severity: ERROR
+    paths:
+      include:
+        - "frontend/**"
