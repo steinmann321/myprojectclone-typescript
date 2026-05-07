@@ -38,6 +38,18 @@ Set up this project by following these steps in order:
 
 ## Quickstart
 
+Option 1 — clone then run install locally:
+
+```bash
+git clone https://github.com/steinmann321/myprojectclone-typescript.git
+cd myprojectclone-typescript
+bash install.sh "Your Project Name"
+```
+
+OR
+
+Option 2 — one-liner via curl:
+
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
   | bash -s -- "Your Project Name"
