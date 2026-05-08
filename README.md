@@ -4,36 +4,55 @@
 
 Replace "Your Project Name" with your desired project name!
 
-## Quickstart
-
-```bash
-curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
-  | bash -s -- "Your Project Name"
-```
----
-
-OR
-
----
-
 ## Copy & paste into your agent
 
 ```md
 Set up this project by following these steps in order:
 
-1. Run the install script (replace "Your Project Name" with your actual project name):
-   curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
-       | bash -s -- "Your Project Name"
+1. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
 
-2. Verify the setup. Run all three commands and fix any errors before proceeding:
+2. Run the install script with that project name:
+   curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
+       | bash -s -- "<project name from user>"
+
+   - This can take a while.
+   - You will install several tools (bun, Python venv, pre-commit, semgrep, gitleaks, osv-scanner, trivy, Playwright).
+   - You may need to fix issues the hooks report before the setup is fully green.
+
+3. Verify the setup. Run all three commands and fix any errors before proceeding:
    bun run test
    bun run test:e2e
    .venv-precommit/bin/pre-commit run --all-files
 
-3. Start the dev stack and confirm everything works:
+4. Start the dev stack and confirm everything works:
    ./run.sh
 
-4. If anything fails, fix it before continuing.
+5. If anything fails, fix it before continuing.
+```
+
+---
+
+> Note: The agent-based setup may take longer because it installs tools and may find/fix issues. If you just want to get started manually, use the Quickstart command below in your own terminal.
+
+---
+
+## Quickstart
+
+Option 1 — clone then run install locally:
+
+```bash
+git clone https://github.com/steinmann321/myprojectclone-typescript.git
+cd myprojectclone-typescript
+bash install.sh "Your Project Name"
+```
+
+OR
+
+Option 2 — one-liner via curl:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
+  | bash -s -- "Your Project Name"
 ```
 
 ---
