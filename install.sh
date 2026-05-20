@@ -154,6 +154,12 @@ else
   SED_INPLACE=(-i '')   # BSD/macOS sed
 fi
 
+# ── Helper: escape strings for use in sed replacement ────────────────────────
+sed_escape_replacement() {
+  # Escape &, |, and \, which are special in sed replacement strings
+  printf '%s' "$1" | sed -e 's/[|\&\\]/\\&/g'
+}
+
 # ── Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script) ──
 find_files() {
   find . -type f \
@@ -184,19 +190,21 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
   echo ""
   echo "Applying display name in headings and messages ..."
 
+  DISPLAY_SED=$(sed_escape_replacement "$DISPLAY")
+
   # Markdown H1 headings
   while IFS= read -r f; do
     [[ "$f" == *.md ]] || continue
-    LC_ALL=C sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY}|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|^# ${SLUG}$|# ${DISPLAY_SED}|g" "$f"
   done < <(find_files)
 
   # Frontend page title and description (layout.tsx)
   if [[ -f frontend/app/layout.tsx ]]; then
     sed "${SED_INPLACE[@]}" \
-      "s|title: \"${SLUG}\"|title: \"${DISPLAY}\"|g" \
+      "s|title: \"${SLUG}\"|title: \"${DISPLAY_SED}\"|g" \
       frontend/app/layout.tsx
     sed "${SED_INPLACE[@]}" \
-      "s|description: \"${SLUG} monorepo template\"|description: \"${DISPLAY} monorepo template\"|g" \
+      "s|description: \"${SLUG} monorepo template\"|description: \"${DISPLAY_SED} monorepo template\"|g" \
       frontend/app/layout.tsx
   fi
 
@@ -206,7 +214,7 @@ if [[ "$DISPLAY" != "$SLUG" ]]; then
     backend/src/health/health.controller.spec.ts
   do
     [[ -f "$f" ]] || continue
-    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY} is running|g" "$f"
+    LC_ALL=C sed "${SED_INPLACE[@]}" "s|${SLUG} is running|${DISPLAY_SED} is running|g" "$f"
   done
 fi
 
