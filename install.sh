@@ -60,24 +60,16 @@ if ! command -v bun &>/dev/null; then
 fi
 echo "    bun $(bun --version)"
 
-# ── Step 2: Check python3 (required, but not auto-installed on Linux) ────────
+# ── Step 2: Check python3 (required prerequisite) ───────────────────────────
 echo "==> Checking python3 ..."
 if ! command -v python3 &>/dev/null; then
-  if [[ "$OS" == "Darwin" ]]; then
-    echo "    python3 not found — installing via Homebrew ..."
-    brew install python3
-  elif command -v apt-get &>/dev/null; then
-    echo "ERROR: python3 is not installed." >&2
-    echo "       On Debian/Ubuntu, run (outside this script):" >&2
-    echo "         sudo apt-get update" >&2
-    echo "         sudo apt-get install -y python3 python3-venv" >&2
-    echo "       Then re-run: bash install.sh \"$NEW\"" >&2
-    exit 1
-  else
-    echo "ERROR: python3 not found and no supported package manager (brew/apt-get) available." >&2
-    echo "       Install python3 manually and re-run." >&2
-    exit 1
-  fi
+  echo "ERROR: python3 is not installed." >&2
+  echo "       Please install Python 3 (including python3-venv) and re-run this script." >&2
+  echo "       Examples:" >&2
+  echo "         - macOS (Homebrew):  brew install python" >&2
+  echo "         - Debian/Ubuntu:     sudo apt-get update && sudo apt-get install -y python3 python3-venv" >&2
+  echo "       Then re-run: bash install.sh \"$NEW\"" >&2
+  exit 1
 fi
 echo "    $(python3 --version)"
 

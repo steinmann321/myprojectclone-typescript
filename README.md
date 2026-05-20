@@ -9,9 +9,17 @@ Replace "Your Project Name" with your desired project name!
 ```md
 Set up this project by following these steps in order:
 
-1. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
+1. Check that Python 3 is installed:
 
-2. Run the install script with that project name:
+   - Run `python3 --version`.
+   - If it is not installed, ask the user to install Python 3 (including `python3-venv`) manually, e.g.:
+     - macOS (Homebrew): `brew install python`
+     - Debian/Ubuntu: `sudo apt-get update && sudo apt-get install -y python3 python3-venv`
+   - Only continue once `python3 --version` succeeds.
+
+2. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
+
+3. Run the install script with that project name:
    curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
    bash install.sh "<project name from user>"
 
@@ -19,15 +27,15 @@ Set up this project by following these steps in order:
    - You will install several tools (bun, Python venv, pre-commit, semgrep, gitleaks, osv-scanner, trivy, Playwright).
    - You may need to fix issues the hooks report before the setup is fully green.
 
-3. Verify the setup. Run all three commands and fix any errors before proceeding:
+4. Verify the setup. Run all three commands and fix any errors before proceeding:
    bun run test
    bun run test:e2e
    .venv-precommit/bin/pre-commit run --all-files
 
-4. Start the dev stack and confirm everything works:
+5. Start the dev stack and confirm everything works:
    ./run.sh
 
-5. If anything fails, fix it before continuing.
+6. If anything fails, fix it before continuing.
 ```
 
 ---
