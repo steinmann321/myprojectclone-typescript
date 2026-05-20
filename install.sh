@@ -2,7 +2,9 @@
 # install.sh — rebrand this template to your project name and bootstrap all tools
 #
 # Local:  bash install.sh <new-name>
-# Remote: curl -fsSL <url>/install.sh | bash -s -- <new-name>
+# Remote (safer):
+#   curl -fsSL -o install.sh <url>/install.sh
+#   bash install.sh <new-name>
 #
 # Accepts any project name (e.g. "MW SSA App").
 # Derives a package-safe slug (e.g. mw-ssa-app) for code/config,

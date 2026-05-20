@@ -12,8 +12,8 @@ Set up this project by following these steps in order:
 1. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
 
 2. Run the install script with that project name:
-   curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
-       | bash -s -- "<project name from user>"
+   curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
+   bash install.sh "<project name from user>"
 
    - This can take a while.
    - You will install several tools (bun, Python venv, pre-commit, semgrep, gitleaks, osv-scanner, trivy, Playwright).
@@ -48,11 +48,11 @@ bash install.sh "Your Project Name"
 
 OR
 
-Option 2 — one-liner via curl:
+Option 2 — download then run via curl:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh" \
-  | bash -s -- "Your Project Name"
+curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
+bash install.sh "Your Project Name"
 ```
 
 ---
