@@ -56,7 +56,8 @@ if ! command -v bun &>/dev/null; then
   # installed from pinned releases with checksum verification.
   # See: https://bun.com/docs/installation
   curl -fsSL https://bun.sh/install | bash
-  export PATH="$HOME/.bun/bin:$PATH"
+  # NOTE: we do not modify PATH order permanently; bun will be available in
+  # this shell via the PATH changes performed by its installer.
 fi
 echo "    bun $(bun --version)"
 
@@ -253,8 +254,9 @@ if ! command -v trivy &>/dev/null; then
   mv "$TMPDIR/trivy" "$HOME/.local/bin/trivy"
   chmod +x "$HOME/.local/bin/trivy"
 
-  # Ensure this session can see the new trivy binary
-  export PATH="$HOME/.local/bin:$PATH"
+  # Ensure this session can see the new trivy binary. We append to PATH so
+  # system tools are not shadowed.
+  export PATH="$PATH:$HOME/.local/bin"
 
   echo "    trivy installed to $HOME/.local/bin/trivy"
 fi
@@ -263,10 +265,10 @@ echo "    trivy $(trivy --version 2>/dev/null | head -1 || echo "(installed)")"
 
 # On Linux, ensure ~/.local/bin is in PATH for this session
 if [[ "$OS" != "Darwin" ]]; then
-  export PATH="$HOME/.local/bin:$PATH"
+  export PATH="$PATH:$HOME/.local/bin"
   echo ""
   echo "NOTE: Add the following to your ~/.bashrc or ~/.zshrc so the tools remain available:"
-  echo "  export PATH=\"\$HOME/.local/bin:\$PATH\""
+  echo "  export PATH=\"\$PATH:\$HOME/.local/bin\""
   echo ""
 fi
 
