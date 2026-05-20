@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! command -v osv-scanner &>/dev/null; then
-  echo "ERROR: osv-scanner is not installed. Run bash install.sh <name> to set up the environment." >&2
-  exit 1
+# Resolve osv-scanner from PATH or the default install location
+OSV_SCANNER_BIN="${OSV_SCANNER_BIN:-}"
+
+if [[ -z "$OSV_SCANNER_BIN" ]]; then
+  if command -v osv-scanner &>/dev/null; then
+    OSV_SCANNER_BIN="$(command -v osv-scanner)"
+  elif [[ -x "$HOME/.local/bin/osv-scanner" ]]; then
+    OSV_SCANNER_BIN="$HOME/.local/bin/osv-scanner"
+  else
+    echo "ERROR: osv-scanner is not installed or not found in PATH or \$HOME/.local/bin." >&2
+    exit 1
+  fi
 fi
 
-if ! osv-scanner scan source --recursive .; then
+if ! "$OSV_SCANNER_BIN" scan source --recursive .; then
   echo ""
   echo "[osv_scan] FAILED: vulnerability found (GHSA / NVD / OSS-Fuzz)"
   echo "SECURITY: vulnerabilities must be fixed. They cannot be suppressed, ignored, or bypassed."
