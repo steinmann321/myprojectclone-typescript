@@ -20,7 +20,7 @@ Set up this project by following these steps in order:
 2. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
 
 3. Run the install script with that project name:
-   curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
+   curl -fsSL -o install.sh "<raw install.sh URL for this host>"
    bash install.sh "<project name from user>"
 
    - This can take a while.
@@ -49,7 +49,7 @@ Set up this project by following these steps in order:
 Option 1 — clone then run install locally:
 
 ```bash
-git clone https://github.com/steinmann321/myprojectclone-typescript.git
+git clone <repository URL for this host>
 cd myprojectclone-typescript
 bash install.sh "Your Project Name"
 ```
@@ -59,7 +59,7 @@ OR
 Option 2 — download then run via curl:
 
 ```bash
-curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
+curl -fsSL -o install.sh "<raw install.sh URL for this host>"
 bash install.sh "Your Project Name"
 ```
 
@@ -69,3 +69,4 @@ bash install.sh "Your Project Name"
 
 - [Quickstart](./QUICKSTART.md)
 - [Pre-commit hook quality framework](./docs/pre-commit-hooks.md)
+- [Tooling SBOM (CycloneDX)](./docs/tooling-bom.cdx.json)
