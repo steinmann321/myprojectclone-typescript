@@ -81,10 +81,17 @@ fi
 echo "    $(python3 --version)"
 
 # ── Step 3: Create .venv-precommit/ and install tools ────────────────────────
+PRE_COMMIT_VERSION="4.6.0"
+SEMGREP_VERSION="1.163.0"
+PYYAML_VERSION="6.0.2"
+
 echo "==> Setting up .venv-precommit/ ..."
 python3 -m venv .venv-precommit
 .venv-precommit/bin/pip install --quiet --upgrade pip
-.venv-precommit/bin/pip install --quiet pre-commit semgrep pyyaml
+.venv-precommit/bin/pip install --quiet \
+  "pre-commit==${PRE_COMMIT_VERSION}" \
+  "semgrep==${SEMGREP_VERSION}" \
+  "pyyaml==${PYYAML_VERSION}"
 echo "    semgrep $(.venv-precommit/bin/semgrep --version 2>&1 | head -1)"
 echo "    pre-commit $(.venv-precommit/bin/pre-commit --version)"
 
