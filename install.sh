@@ -429,11 +429,3 @@ echo "==> Installing pre-commit hooks ..."
 echo ""
 echo "Done. Project renamed to '${DISPLAY}' (slug: ${SLUG})."
 echo "All tools are installed, git is initialised, and hooks are wired."
-
-# ── Step 12: Remove installer script from the new project (if present) ──────
-if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
-  SCRIPT_PATH="${BASH_SOURCE[0]}"
-  if [[ -f "$SCRIPT_PATH" ]]; then
-    rm -f "$SCRIPT_PATH"
-  fi
-fi
