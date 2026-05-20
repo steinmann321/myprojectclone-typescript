@@ -69,4 +69,5 @@ bash install.sh "Your Project Name"
 
 - [Quickstart](./QUICKSTART.md)
 - [Pre-commit hook quality framework](./docs/pre-commit-hooks.md)
+- [Changelog](./docs/CHANGELOG.md)
 - [Tooling SBOM (CycloneDX)](./docs/tooling-bom.cdx.json)
