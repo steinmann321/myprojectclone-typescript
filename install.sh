@@ -290,6 +290,31 @@ sed_escape_replacement() {
   printf '%s' "$1" | sed -e 's/[|\&\\]/\\&/g'
 }
 
+# ── Guard: ensure we are in the template root before destructive operations ──
+ensure_template_root() {
+  # Basic structural checks
+  local required_paths=(
+    "backend" "frontend" "shared" "e2e" \
+    "install.sh" "README.md" "QUICKSTART.md" "AGENTS.md"
+  )
+
+  for p in "${required_paths[@]}"; do
+    if [[ ! -e "$p" ]]; then
+      echo "ERROR: install.sh must be run from the template root (missing '$p')." >&2
+      echo "       Current directory: $(pwd)" >&2
+      exit 1
+    fi
+  done
+
+  # Extra safety: require that the template name still appears somewhere obvious
+  if ! grep -qF "$TEMPLATE_NAME" README.md 2>/dev/null; then
+    echo "ERROR: README.md does not mention template name '$TEMPLATE_NAME'." >&2
+    echo "       This does not look like a fresh clone of the '$TEMPLATE_NAME' template." >&2
+    echo "       Aborting to avoid corrupting the wrong project." >&2
+    exit 1
+  fi
+}
+
 # ── Find all relevant regular files (skip symlinks, node_modules, bun.lock, this script) ──
 find_files() {
   find . -type f \
@@ -303,6 +328,7 @@ find_files() {
 }
 
 echo ""
+ensure_template_root
 echo "==> Renaming project files ..."
 
 # Step A: Replace template name with slug everywhere
