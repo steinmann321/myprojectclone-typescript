@@ -20,7 +20,7 @@ Set up this project by following these steps in order:
 2. Ask the user which project name to use (e.g. "Acme Portal") and remember it.
 
 3. Run the install script with that project name:
-   curl -fsSL -o install.sh "<raw install.sh URL for this host>"
+   curl -fsSL -o install.sh "https://raw.githubusercontent.com/steinmann321/myprojectclone-typescript/main/install.sh"
    bash install.sh "<project name from user>"
 
    - This can take a while.
