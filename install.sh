@@ -127,17 +127,74 @@ if ! command -v osv-scanner &>/dev/null; then
 fi
 echo "    osv-scanner $(osv-scanner --version 2>/dev/null || echo "(installed)")"
 
-# ── Step 6: Install trivy ────────────────────────────────────────────────────
+# ── Step 6: Install trivy (pinned, with checksum verification) ───────────────
+TRIVY_VERSION="0.70.0"
+
 echo "==> Checking trivy ..."
 if ! command -v trivy &>/dev/null; then
-  echo "    trivy not found — installing ..."
-  if [[ "$OS" == "Darwin" ]]; then
-    brew install trivy
-  else
-    curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
-      | sh -s -- -b "$HOME/.local/bin"
+  echo "    trivy not found — installing v${TRIVY_VERSION} ..."
+
+  case "$OS" in
+    Darwin) TRIVY_OS="macOS" ;;
+    Linux)  TRIVY_OS="Linux" ;;
+    *)
+      echo "ERROR: unsupported OS '$OS' for trivy auto-install." >&2
+      echo "       Please install trivy manually: https://aquasecurity.github.io/trivy/" >&2
+      exit 1
+      ;;
+  esac
+
+  case "$(uname -m)" in
+    x86_64)        TRIVY_ARCH="64bit" ;;
+    arm64|aarch64) TRIVY_ARCH="ARM64" ;;
+    *)
+      echo "ERROR: unsupported arch '$(uname -m)' for trivy auto-install." >&2
+      echo "       Please install trivy manually: https://aquasecurity.github.io/trivy/" >&2
+      exit 1
+      ;;
+  esac
+
+  TRIVY_TGZ="trivy_${TRIVY_VERSION}_${TRIVY_OS}-${TRIVY_ARCH}.tar.gz"
+  TRIVY_URL="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${TRIVY_TGZ}"
+  TRIVY_SHA_URL="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_checksums.txt"
+
+  TMPDIR="$(mktemp -d)"
+  trap 'rm -rf "$TMPDIR"' EXIT
+
+  echo "    Downloading trivy from ${TRIVY_URL} ..."
+  curl -fsSL "$TRIVY_URL" -o "$TMPDIR/$TRIVY_TGZ"
+  curl -fsSL "$TRIVY_SHA_URL" -o "$TMPDIR/checksums.txt"
+
+  echo "    Verifying checksum ..."
+  EXPECTED_LINE="$(grep "  $TRIVY_TGZ" "$TMPDIR/checksums.txt" || true)"
+  if [[ -z "$EXPECTED_LINE" ]]; then
+    echo "ERROR: checksum entry for $TRIVY_TGZ not found." >&2
+    exit 1
   fi
+  EXPECTED_HASH="${EXPECTED_LINE%% *}"
+
+  if command -v sha256sum &>/dev/null; then
+    echo "${EXPECTED_HASH}  $TMPDIR/$TRIVY_TGZ" | sha256sum -c -
+  elif command -v shasum &>/dev/null; then
+    echo "${EXPECTED_HASH}  $TMPDIR/$TRIVY_TGZ" | shasum -a 256 -c -
+  else
+    echo "ERROR: no sha256 tool (sha256sum or shasum) available for checksum verification." >&2
+    exit 1
+  fi
+
+  echo "    Extracting trivy ..."
+  tar -xzf "$TMPDIR/$TRIVY_TGZ" -C "$TMPDIR" trivy
+
+  mkdir -p "$HOME/.local/bin"
+  mv "$TMPDIR/trivy" "$HOME/.local/bin/trivy"
+  chmod +x "$HOME/.local/bin/trivy"
+
+  # Ensure this session can see the new trivy binary
+  export PATH="$HOME/.local/bin:$PATH"
+
+  echo "    trivy installed to $HOME/.local/bin/trivy"
 fi
+
 echo "    trivy $(trivy --version 2>/dev/null | head -1 || echo "(installed)")"
 
 # On Linux, ensure ~/.local/bin is in PATH for this session
