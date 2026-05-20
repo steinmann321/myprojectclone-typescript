@@ -3,12 +3,21 @@ set -euo pipefail
 
 cd backend
 
-if ! command -v trivy &> /dev/null; then
-  echo "ERROR: trivy is not installed. Run bash install.sh <name> to set up the environment." >&2
-  exit 1
+# Resolve trivy from PATH or the default install location
+TRIVY_BIN="${TRIVY_BIN:-}"
+
+if [[ -z "$TRIVY_BIN" ]]; then
+  if command -v trivy &>/dev/null; then
+    TRIVY_BIN="$(command -v trivy)"
+  elif [[ -x "$HOME/.local/bin/trivy" ]]; then
+    TRIVY_BIN="$HOME/.local/bin/trivy"
+  else
+    echo "ERROR: trivy is not installed or not found in PATH or \$HOME/.local/bin." >&2
+    exit 1
+  fi
 fi
 
-if ! trivy fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./; then
+if ! "$TRIVY_BIN" fs --severity MEDIUM,HIGH,CRITICAL --scanners vuln --exit-code 1 ./; then
   echo ""
   echo "[trivy_audit_backend] FAILED: vulnerability detected (MEDIUM / HIGH / CRITICAL)"
   echo "SECURITY: vulnerabilities must be fixed. They cannot be suppressed, ignored, or bypassed."

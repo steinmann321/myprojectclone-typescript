@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! command -v gitleaks &> /dev/null; then
-  echo "ERROR: gitleaks is not installed. Run bash install.sh <name> to set up the environment." >&2
-  exit 1
+# Resolve gitleaks from PATH or the default install location
+GITLEAKS_BIN="${GITLEAKS_BIN:-}"
+
+if [[ -z "$GITLEAKS_BIN" ]]; then
+  if command -v gitleaks &>/dev/null; then
+    GITLEAKS_BIN="$(command -v gitleaks)"
+  elif [[ -x "$HOME/.local/bin/gitleaks" ]]; then
+    GITLEAKS_BIN="$HOME/.local/bin/gitleaks"
+  else
+    echo "ERROR: gitleaks is not installed or not found in PATH or \$HOME/.local/bin." >&2
+    exit 1
+  fi
 fi
 
-if ! gitleaks protect --staged --exit-code 1; then
+if ! "$GITLEAKS_BIN" protect --staged --exit-code 1; then
   echo "" >&2
   echo "ERROR: Secret or credential detected in the finding(s) above." >&2
   echo "  1. Remove the secret from the file." >&2
