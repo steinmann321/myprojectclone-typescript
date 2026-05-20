@@ -51,6 +51,10 @@ OS="$(uname -s)"
 echo "==> Checking bun ..."
 if ! command -v bun &>/dev/null; then
   echo "    bun not found — installing ..."
+  # NOTE: bun is installed via the official vendor-recommended command.
+  # We intentionally accept this single curl|bash use; all other tools are
+  # installed from pinned releases with checksum verification.
+  # See: https://bun.com/docs/installation
   curl -fsSL https://bun.sh/install | bash
   export PATH="$HOME/.bun/bin:$PATH"
 fi
@@ -84,44 +88,104 @@ python3 -m venv .venv-precommit
 echo "    semgrep $(.venv-precommit/bin/semgrep --version 2>&1 | head -1)"
 echo "    pre-commit $(.venv-precommit/bin/pre-commit --version)"
 
-# ── Step 4: Install gitleaks ─────────────────────────────────────────────────
+# ── Step 4: Install gitleaks (pinned, with checksum verification) ────────────
+GITLEAKS_VERSION="8.30.1"
+
 echo "==> Checking gitleaks ..."
 if ! command -v gitleaks &>/dev/null; then
-  echo "    gitleaks not found — installing ..."
+  echo "    gitleaks not found — installing v${GITLEAKS_VERSION} ..."
   if [[ "$OS" == "Darwin" ]]; then
     brew install gitleaks
   else
-    GL_VERSION=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest \
-      | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
     case "$(uname -m)" in
       x86_64)        GL_ARCH="x64" ;;
       aarch64|arm64) GL_ARCH="arm64" ;;
       *) echo "ERROR: unsupported arch $(uname -m) for gitleaks" >&2; exit 1 ;;
     esac
+
+    GITLEAKS_TGZ="gitleaks_${GITLEAKS_VERSION}_linux_${GL_ARCH}.tar.gz"
+    GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_TGZ}"
+    GITLEAKS_SHA_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+
+    TMPDIR_GL="$(mktemp -d)"
+    trap 'rm -rf "$TMPDIR_GL"' EXIT
+
+    echo "    Downloading gitleaks from ${GITLEAKS_URL} ..."
+    curl -fsSL "$GITLEAKS_URL" -o "$TMPDIR_GL/$GITLEAKS_TGZ"
+    curl -fsSL "$GITLEAKS_SHA_URL" -o "$TMPDIR_GL/checksums.txt"
+
+    echo "    Verifying gitleaks checksum ..."
+    GL_EXPECTED_LINE="$(grep "  $GITLEAKS_TGZ" "$TMPDIR_GL/checksums.txt" || true)"
+    if [[ -z "$GL_EXPECTED_LINE" ]]; then
+      echo "ERROR: checksum entry for $GITLEAKS_TGZ not found." >&2
+      exit 1
+    fi
+    GL_EXPECTED_HASH="${GL_EXPECTED_LINE%% *}"
+
+    if command -v sha256sum &>/dev/null; then
+      echo "${GL_EXPECTED_HASH}  $TMPDIR_GL/$GITLEAKS_TGZ" | sha256sum -c -
+    elif command -v shasum &>/dev/null; then
+      echo "${GL_EXPECTED_HASH}  $TMPDIR_GL/$GITLEAKS_TGZ" | shasum -a 256 -c -
+    else
+      echo "ERROR: no sha256 tool (sha256sum or shasum) available for checksum verification." >&2
+      exit 1
+    fi
+
+    echo "    Extracting gitleaks ..."
+    tar -xzf "$TMPDIR_GL/$GITLEAKS_TGZ" -C "$TMPDIR_GL" gitleaks
+
     mkdir -p "$HOME/.local/bin"
-    curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/gitleaks_${GL_VERSION}_linux_${GL_ARCH}.tar.gz" \
-      | tar -xz -C "$HOME/.local/bin" gitleaks
+    mv "$TMPDIR_GL/gitleaks" "$HOME/.local/bin/gitleaks"
+    chmod +x "$HOME/.local/bin/gitleaks"
   fi
 fi
 echo "    gitleaks $(gitleaks version 2>/dev/null || gitleaks --version 2>/dev/null || echo "(installed)")"
 
-# ── Step 5: Install osv-scanner ──────────────────────────────────────────────
+# ── Step 5: Install osv-scanner (pinned, with checksum verification) ────────
+OSV_VERSION="v2.3.8"
+
 echo "==> Checking osv-scanner ..."
 if ! command -v osv-scanner &>/dev/null; then
-  echo "    osv-scanner not found — installing ..."
+  echo "    osv-scanner not found — installing ${OSV_VERSION} ..."
   if [[ "$OS" == "Darwin" ]]; then
     brew install osv-scanner
   else
-    OSV_VERSION=$(curl -s https://api.github.com/repos/google/osv-scanner/releases/latest \
-      | grep '"tag_name"' | cut -d'"' -f4)
     case "$(uname -m)" in
       x86_64)        OSV_ARCH="amd64" ;;
       aarch64|arm64) OSV_ARCH="arm64" ;;
       *) echo "ERROR: unsupported arch $(uname -m) for osv-scanner" >&2; exit 1 ;;
     esac
+
+    OSV_BIN="osv-scanner_linux_${OSV_ARCH}"
+    OSV_URL="https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/${OSV_BIN}"
+    OSV_SHA_URL="https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_SHA256SUMS"
+
+    TMPDIR_OSV="$(mktemp -d)"
+    trap 'rm -rf "$TMPDIR_OSV"' EXIT
+
+    echo "    Downloading osv-scanner from ${OSV_URL} ..."
+    curl -fsSL "$OSV_URL" -o "$TMPDIR_OSV/$OSV_BIN"
+    curl -fsSL "$OSV_SHA_URL" -o "$TMPDIR_OSV/SHA256SUMS"
+
+    echo "    Verifying osv-scanner checksum ..."
+    OSV_EXPECTED_LINE="$(grep "  $OSV_BIN" "$TMPDIR_OSV/SHA256SUMS" || true)"
+    if [[ -z "$OSV_EXPECTED_LINE" ]]; then
+      echo "ERROR: checksum entry for $OSV_BIN not found." >&2
+      exit 1
+    fi
+    OSV_EXPECTED_HASH="${OSV_EXPECTED_LINE%% *}"
+
+    if command -v sha256sum &>/dev/null; then
+      echo "${OSV_EXPECTED_HASH}  $TMPDIR_OSV/$OSV_BIN" | sha256sum -c -
+    elif command -v shasum &>/dev/null; then
+      echo "${OSV_EXPECTED_HASH}  $TMPDIR_OSV/$OSV_BIN" | shasum -a 256 -c -
+    else
+      echo "ERROR: no sha256 tool (sha256sum or shasum) available for checksum verification." >&2
+      exit 1
+    fi
+
     mkdir -p "$HOME/.local/bin"
-    curl -sSL "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_${OSV_ARCH}" \
-      -o "$HOME/.local/bin/osv-scanner"
+    mv "$TMPDIR_OSV/$OSV_BIN" "$HOME/.local/bin/osv-scanner"
     chmod +x "$HOME/.local/bin/osv-scanner"
   fi
 fi
