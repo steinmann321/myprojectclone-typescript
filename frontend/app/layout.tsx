@@ -13,16 +13,20 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body className="min-h-screen bg-background font-sans antialiased">
-        <nav className="border-b px-8 py-4 flex gap-6">
-          <a href="/" className="font-semibold">
-            Home
-          </a>
-          <a href="/health" className="text-gray-500 hover:text-gray-900">
-            Health
-          </a>
+      <body className="min-h-screen bg-gradient-to-b from-blue-50 via-slate-50 to-indigo-50 font-sans antialiased">
+        <nav className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur px-8 py-4 flex items-center justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">TS Monorepo</span>
+            <a href="/" className="font-semibold text-slate-900">
+              Home
+            </a>
+            <a href="/health" className="text-slate-500 hover:text-primary transition-colors">
+              Health
+            </a>
+          </div>
+          <span className="text-xs text-slate-400">Seeded demo data &amp; health checks</span>
         </nav>
-        <main>{children}</main>
+        <main className="px-8 py-6">{children}</main>
       </body>
     </html>
   );

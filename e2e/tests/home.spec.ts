@@ -9,8 +9,8 @@ test.describe("Home page — user list", () => {
   });
 
   test("shows role badges", async ({ page }) => {
-    await expect(page.getByText("admin")).toBeVisible();
-    await expect(page.getByText("member")).toBeVisible();
+    await expect(page.getByText("admin", { exact: true })).toBeVisible();
+    await expect(page.getByText("member", { exact: true })).toBeVisible();
   });
 
   test("nav links are present", async ({ page }) => {
