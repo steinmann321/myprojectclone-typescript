@@ -28,6 +28,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitest/coverage-istanbul": "^4.1.4",
+    "postcss": "^8.5.10",
     "stylelint": "^17.8.0",
     "stylelint-config-standard": "^40.0.0",
     "typescript": "^5.7.0",

@@ -18,9 +18,9 @@ const config: KnipConfig = {
     frontend: {
       // Next.js plugin auto-detected via next.config.ts; handles App Router entries
       project: ["**/*.{ts,tsx}", "!.next/**"],
-      // tailwindcss + tw-animate-css are CSS-only (not JS-imported);
+      // tw-animate-css are CSS-only (not JS-imported);
       // shadcn is a CLI code-generator, not a runtime import
-      ignoreDependencies: ["tailwindcss", "tw-animate-css", "shadcn"],
+      ignoreDependencies: ["tw-animate-css", "shadcn"],
     },
     shared: {
       // entry: src/index.ts auto-detected as package entry

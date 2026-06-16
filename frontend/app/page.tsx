@@ -8,7 +8,9 @@ export default async function HomePage() {
     <div className="mx-auto max-w-5xl space-y-8">
       <header className="flex items-center justify-between pt-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Team Overview</p>
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
+            Team Overview
+          </p>
           <h1 className="mt-2 text-3xl font-bold text-slate-900">Users</h1>
           <p className="mt-1 text-sm text-slate-500">
             A small, seeded dataset to validate your backend ↔ frontend flow.
