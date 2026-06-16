@@ -16,7 +16,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen bg-gradient-to-b from-blue-50 via-slate-50 to-indigo-50 font-sans antialiased">
         <nav className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur px-8 py-4 flex items-center justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">TS Monorepo</span>
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              TS Monorepo
+            </span>
             <a href="/" className="font-semibold text-slate-900">
               Home
             </a>
